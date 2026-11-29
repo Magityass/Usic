@@ -1,35 +1,51 @@
 /* Tema Dark (Default) */
 :root {
-    --bg-base: #121212;
-    --bg-sidebar: #161616;
-    --bg-card: #1e1e1e;
-    --bg-card-hover: #282828;
-    --bg-input: #212121;
-    --bg-elevated: #282828;
-    --bg-elevated-hover: #363636;
-    --border-subtle: #242424;
+    --bg-base: #111615;
+    --bg-sidebar: #0b1110;
+    --bg-card: #1b2022;
+    --bg-card-hover: #252d2e;
+    --bg-input: #1a2322;
+    --bg-elevated: #202928;
+    --bg-elevated-hover: #2c3736;
+    --border-subtle: #26312f;
     --text-main: #ffffff;
-    --text-muted: #9a9a9a;
-    --accent-green: #22e559;
-    --hero-gradient: linear-gradient(135deg, #232323 0%, #191919 100%);
-    --vinyl-bg: radial-gradient(circle at top right, #232d26 0%, #191919 65%);
+    --text-muted: #9aa8a6;
+    --accent-green: #4db66b;
+    --accent-green-rgb: 77, 182, 107;
+    --accent-teal: #37bbbb;
+    --accent-teal-rgb: 55, 187, 187;
+    --hero-gradient: linear-gradient(
+        115deg,
+        #173a2d 0%,
+        #15534c 55%,
+        #142d2d 100%
+    );
+    --vinyl-bg: radial-gradient(circle at top right, #203b31 0%, #111a19 65%);
 }
 
 /* Tema Light */
 [data-theme="light"] {
-    --bg-base: #f5f6f8;
-    --bg-sidebar: #ffffff;
+    --bg-base: #f0f4f4;
+    --bg-sidebar: #f8fbfb;
     --bg-card: #ffffff;
-    --bg-card-hover: #eceef2;
-    --bg-input: #eaecf0;
-    --bg-elevated: #e2e5eb;
-    --bg-elevated-hover: #d5d9e2;
-    --border-subtle: #dcdfe6;
-    --text-main: #141414;
-    --text-muted: #666b75;
-    --accent-green: #16b846;
-    --hero-gradient: linear-gradient(135deg, #ffffff 0%, #e9edf3 100%);
-    --vinyl-bg: radial-gradient(circle at top right, #d7f2df 0%, #eaedf2 65%);
+    --bg-card-hover: #e8f1f0;
+    --bg-input: #edf3f3;
+    --bg-elevated: #e3eded;
+    --bg-elevated-hover: #d6e7e5;
+    --border-subtle: #d7e2e1;
+    --text-main: #182321;
+    --text-muted: #647370;
+    --accent-green: #24964b;
+    --accent-green-rgb: 36, 150, 75;
+    --accent-teal: #167f83;
+    --accent-teal-rgb: 22, 127, 131;
+    --hero-gradient: linear-gradient(
+        115deg,
+        #dff2e7 0%,
+        #d8f1ee 55%,
+        #e1f1f1 100%
+    );
+    --vinyl-bg: radial-gradient(circle at top right, #d7efdf 0%, #e5f1f1 65%);
 }
 
 html {
@@ -91,15 +107,10 @@ body {
 }
 
 .logo-icon {
-    width: 28px;
-    height: 28px;
-    background-color: var(--accent-green);
-    color: #000;
-    border-radius: 7px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.9rem;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    object-fit: contain;
 }
 
 .main-nav ul {
@@ -110,10 +121,11 @@ body {
 }
 
 .main-nav a {
+    position: relative;
     display: flex;
     align-items: center;
     padding: 10px 16px;
-    border-radius: 20px;
+    border-radius: 12px;
     color: var(--text-muted);
     text-decoration: none;
     font-size: 0.92rem;
@@ -134,9 +146,28 @@ body {
 }
 
 .main-nav a.active {
-    background-color: var(--bg-card-hover);
+    background: linear-gradient(
+        90deg,
+        rgba(var(--accent-teal-rgb), 0.18),
+        rgba(var(--accent-teal-rgb), 0.08)
+    );
     color: var(--text-main);
+    border: 1px solid rgba(var(--accent-teal-rgb), 0.28);
+    border-radius: 12px;
     font-weight: 600;
+}
+
+.main-nav a.active::before {
+    position: absolute;
+    top: 50%;
+    left: 5px;
+    width: 4px;
+    height: 55%;
+    border-radius: 4px;
+    background: var(--accent-green);
+    box-shadow: 0 0 12px rgba(var(--accent-green-rgb), 0.45);
+    content: "";
+    transform: translateY(-50%);
 }
 
 .library-section {
@@ -419,10 +450,10 @@ body {
     border-radius: 50%;
     background: repeating-radial-gradient(
         circle,
-        #111111 0px,
-        #111111 4px,
-        #181818 5px,
-        #111111 6px
+        var(--bg-base) 0px,
+        var(--bg-base) 4px,
+        var(--bg-elevated) 5px,
+        var(--bg-base) 6px
     );
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     display: flex;
@@ -439,8 +470,8 @@ body {
     width: 34%;
     height: 34%;
     border-radius: 50%;
-    background-color: #262626;
-    border: 2px solid #141414;
+    background-color: var(--bg-card-hover);
+    border: 2px solid var(--border-subtle);
     position: relative;
 }
 
@@ -453,7 +484,7 @@ body {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background-color: #0e0e0e;
+    background-color: var(--bg-base);
 }
 
 @keyframes spinVinyl {
@@ -758,6 +789,15 @@ body {
         display: block;
         font-size: 0.62rem;
         line-height: 1;
+    }
+
+    .main-nav a.active::before {
+        top: auto;
+        bottom: 2px;
+        left: 50%;
+        width: 24px;
+        height: 2px;
+        transform: translateX(-50%);
     }
 
     .top-bar {
