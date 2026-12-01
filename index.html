@@ -59,6 +59,18 @@
                             <a
                                 href="#"
                                 class="nav-link"
+                                data-target="artist"
+                                aria-label="Artists"
+                                title="Artists"
+                            >
+                                <i class="fa-solid fa-microphone-lines nav-icon" aria-hidden="true"></i>
+                                <span class="nav-label">Artists</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a
+                                href="#"
+                                class="nav-link"
                                 data-target="album"
                                 aria-label="Albums"
                                 title="Albums"
@@ -250,6 +262,20 @@
                         </div>
                         <span id="np-duration">3:37</span>
                     </div>
+                    <p id="player-audio-status" role="status" aria-live="polite"></p>
+                    <button
+                        class="player-queue-link nav-link"
+                        type="button"
+                        data-target="queue"
+                        aria-label="Open Queue"
+                        title="Open Queue"
+                    >
+                        <span class="player-queue-label">
+                            <i class="fa-solid fa-list-ol" aria-hidden="true"></i>
+                            <span>Queue</span>
+                        </span>
+                        <span class="player-queue-count" id="player-queue-count">0</span>
+                    </button>
                 </div>
             </aside>
 
@@ -257,7 +283,12 @@
             <div class="mini-player" id="mini-player">
                 <div class="mini-player-info" id="mini-player-expand">
                     <div class="mini-thumb">
-                        <i class="fa-solid fa-music"></i>
+                        <img
+                            id="mini-artwork"
+                            src="assets/images/placeholders/song.svg"
+                            data-fallback="assets/images/placeholders/song.svg"
+                            alt=""
+                        />
                     </div>
                     <div class="mini-text">
                         <h4 id="mini-title">Thunderclouds</h4>

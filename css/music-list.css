@@ -124,6 +124,14 @@
     color: var(--text-muted);
     font-size: 0.85rem;
     flex-shrink: 0;
+    overflow: hidden;
+}
+
+.jump-thumb img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .jump-info {
@@ -196,7 +204,15 @@
     justify-content: center;
     margin-bottom: 10px;
     position: relative;
+    overflow: hidden;
     transition: filter 0.2s;
+}
+
+.trending-artwork {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
 }
 
 .circle-music-icon {
@@ -532,6 +548,20 @@
     flex-shrink: 0;
 }
 
+.play-track-button {
+    padding: 8px 11px;
+    color: var(--text-main);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 20px;
+    font-size: 0.72rem;
+    cursor: pointer;
+}
+
+.play-track-button:hover {
+    background: var(--bg-elevated-hover);
+}
+
 .track-duration {
     color: var(--text-muted);
     font-size: 0.76rem;
@@ -571,6 +601,42 @@
 
 .saved-track-row .album-art-title {
     font-size: 0.43rem;
+}
+
+.lyrics-content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 180px;
+    max-height: min(60vh, 620px);
+    overflow-y: auto;
+    padding: 24px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 14px;
+}
+
+.lyrics-message {
+    color: var(--text-muted);
+    text-align: center;
+}
+
+.lyrics-message.is-error {
+    color: #ff8585;
+}
+
+.lyric-line {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    line-height: 1.6;
+    text-align: center;
+    transition: color 0.2s, transform 0.2s;
+}
+
+.lyric-line.is-active {
+    color: var(--accent-green);
+    font-weight: 700;
+    transform: scale(1.03);
 }
 
 .saved-track-meta {
@@ -809,6 +875,7 @@
 
     .track-row .track-actions {
         width: 100%;
+        flex-wrap: wrap;
         justify-content: flex-end;
     }
 
@@ -822,5 +889,403 @@
 
     .create-library-button {
         align-self: flex-start;
+    }
+}
+
+.artist-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+    gap: 18px;
+}
+
+.artist-card {
+    min-width: 0;
+    padding: 12px;
+    color: var(--text-main);
+    text-align: left;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    cursor: pointer;
+    transition:
+        background-color 0.2s,
+        transform 0.2s;
+}
+
+.artist-card:hover {
+    background: var(--bg-card-hover);
+    transform: translateY(-3px);
+}
+
+.artist-card img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.artist-card h2 {
+    margin-top: 12px;
+    overflow: hidden;
+    font-size: 0.95rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.artist-card p {
+    margin-top: 4px;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+}
+
+.artist-detail {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    margin: 22px 0 30px;
+}
+
+.artist-detail-image {
+    flex: 0 0 190px;
+    width: 190px;
+    height: 190px;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.artist-detail-info h2 {
+    margin: 6px 0 10px;
+    font-size: 1.8rem;
+}
+
+.artist-detail-info > p:last-child {
+    max-width: 620px;
+    color: var(--text-muted);
+    line-height: 1.6;
+}
+
+.artist-albums > h2 {
+    margin-bottom: 16px;
+    font-size: 1.2rem;
+}
+
+.album-cover {
+    position: relative;
+    isolation: isolate;
+}
+
+.album-cover-image {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.82;
+}
+
+.album-art-title {
+    position: relative;
+    z-index: 1;
+}
+
+.track-number {
+    flex: 0 0 24px;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    text-align: center;
+}
+
+.track-row .track-meta {
+    flex: 1;
+}
+
+@media (max-width: 600px) {
+    .artist-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+
+    .artist-card {
+        padding: 9px;
+    }
+
+    .artist-detail {
+        align-items: flex-start;
+        gap: 14px;
+    }
+
+    .artist-detail-image {
+        flex-basis: 100px;
+        width: 100px;
+        height: 100px;
+    }
+
+    .artist-detail-info h2 {
+        font-size: 1.3rem;
+    }
+
+    .track-number {
+        flex-basis: 18px;
+    }
+}
+
+.track-artwork {
+    display: block;
+    flex: 0 0 42px;
+    width: 42px;
+    height: 42px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.library-artwork {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: inherit;
+}
+
+.collection-icon {
+    overflow: hidden;
+}
+
+.saved-track-row .album-cover {
+    position: relative;
+    isolation: isolate;
+}
+
+.saved-track-cover-image {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.saved-track-row .album-art-title {
+    position: relative;
+    z-index: 1;
+}
+
+@media (max-width: 600px) {
+    .track-artwork {
+        flex-basis: 36px;
+        width: 36px;
+        height: 36px;
+    }
+}
+
+.queue-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+.queue-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.queue-section-header h2 {
+    font-size: 1.15rem;
+}
+
+.queue-section-header h2 span {
+    margin-left: 6px;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.queue-track-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+}
+
+.queue-track-row,
+.queue-track-entry {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 8px 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+}
+
+.queue-track-entry {
+    transition: background-color 0.2s, border-color 0.2s, opacity 0.2s;
+}
+
+.queue-track-entry:hover {
+    background: var(--bg-elevated);
+    border-color: var(--border-subtle);
+}
+
+.queue-track-entry.is-dragging {
+    opacity: 0.45;
+}
+
+.queue-track-entry.is-drop-target {
+    border-color: var(--accent-green);
+}
+
+.now-playing-row {
+    border-color: rgba(var(--accent-green-rgb), 0.45);
+}
+
+.queue-track-artwork {
+    display: block;
+    flex: 0 0 48px;
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 7px;
+}
+
+.queue-track-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.queue-track-info h3 {
+    overflow: hidden;
+    font-size: 0.9rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.queue-track-info p {
+    margin-top: 4px;
+    overflow: hidden;
+    color: var(--text-muted);
+    font-size: 0.76rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.queue-track-main {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: 12px;
+    min-width: 0;
+    padding: 0;
+    color: inherit;
+    text-align: left;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+}
+
+.queue-track-main:hover .queue-track-title {
+    color: var(--accent-green);
+}
+
+.queue-track-title,
+.queue-track-subtitle {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.queue-track-title {
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+.queue-track-subtitle {
+    margin-top: 4px;
+    color: var(--text-muted);
+    font-size: 0.76rem;
+}
+
+.queue-drag-handle {
+    display: grid;
+    flex: 0 0 28px;
+    place-items: center;
+    color: var(--text-muted);
+    cursor: grab;
+}
+
+.queue-track-entry.is-dragging .queue-drag-handle {
+    cursor: grabbing;
+}
+
+.queue-remove-button {
+    display: grid;
+    flex: 0 0 32px;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    color: var(--text-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: color 0.2s, background-color 0.2s;
+}
+
+.queue-remove-button:hover {
+    color: var(--text-main);
+    background: var(--bg-elevated-hover);
+}
+
+.queue-action-button,
+.clear-queue-button {
+    padding: 8px 10px;
+    color: var(--text-main);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 18px;
+    font: inherit;
+    font-size: 0.72rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.queue-action-button:hover:not(:disabled),
+.clear-queue-button:hover:not(:disabled) {
+    background: var(--bg-elevated-hover);
+}
+
+.queue-action-button:disabled,
+.clear-queue-button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.queue-empty {
+    padding: 18px;
+    color: var(--text-muted);
+    background: var(--bg-card);
+    border: 1px dashed var(--border-subtle);
+    border-radius: 10px;
+    font-size: 0.85rem;
+}
+
+@media (max-width: 760px) {
+    .queue-track-info {
+        flex: 1;
+    }
+
+    .queue-track-main {
+        gap: 9px;
+    }
+
+    .queue-track-entry {
+        gap: 4px;
     }
 }
