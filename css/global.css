@@ -459,7 +459,31 @@ body {
     padding: 16px;
 }
 
+.vinyl-background-artwork {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.vinyl-cover::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.12) 15%,
+        rgba(0, 0, 0, 0.58) 100%
+    );
+    content: "";
+    pointer-events: none;
+}
+
 .vinyl-disc {
+    position: relative;
+    z-index: 2;
     width: 78%;
     height: 78%;
     border-radius: 50%;
@@ -475,6 +499,7 @@ body {
     align-items: center;
     justify-content: center;
     animation: spinVinyl 12s linear infinite;
+    opacity: 0.8;
 }
 
 .app-layout.is-paused .vinyl-disc {
@@ -516,7 +541,7 @@ body {
     bottom: 14px;
     left: 16px;
     right: 16px;
-    z-index: 2;
+    z-index: 3;
 }
 
 .vinyl-info h3 {
@@ -555,7 +580,7 @@ body {
 
 .np-cover-like-btn {
     position: absolute;
-    z-index: 3;
+    z-index: 4;
     top: 12px;
     right: 12px;
     display: grid;
@@ -681,6 +706,17 @@ body {
 
 .np-btn:hover {
     color: var(--text-main);
+}
+
+.np-btn.is-active,
+.np-btn.is-active:hover {
+    color: var(--accent-green);
+}
+
+.np-btn:focus-visible {
+    outline: 2px solid var(--accent-green);
+    outline-offset: 2px;
+    border-radius: 6px;
 }
 
 .np-play-btn {

@@ -18,7 +18,7 @@
         <link rel="stylesheet" href="css/global.css" />
         <link rel="stylesheet" href="css/music-list.css" />
         <link rel="stylesheet" href="css/artist-podcast.css" />
-        <link rel="stylesheet" href="css/user-system.css" />
+        <link rel="stylesheet" href="css/user-system.css?v=1" />
     </head>
     <body>
         <div class="app-layout" id="app-layout">
@@ -132,9 +132,11 @@
                         >
                             <i class="fa-regular fa-sun"></i>
                         </button>
-                        <div
+                        <a
+                            href="#"
                             class="user-profile-pill nav-link"
                             data-target="settings"
+                            aria-label="Buka akun"
                         >
                             <div class="avatar-circle">
                                 <i class="fa-regular fa-user"></i>
@@ -147,7 +149,7 @@
                                     color: var(--text-muted);
                                 "
                             ></i>
-                        </div>
+                        </a>
                     </div>
                 </header>
 
@@ -167,6 +169,14 @@
                     </button>
 
                     <div class="vinyl-cover">
+                        <img
+                            class="vinyl-background-artwork"
+                            id="np-background-artwork"
+                            src="assets/images/placeholders/song.svg"
+                            data-fallback="assets/images/placeholders/song.svg"
+                            alt=""
+                            aria-hidden="true"
+                        />
                         <button
                             class="np-cover-like-btn"
                             id="np-like"
@@ -215,8 +225,14 @@
                             <button class="np-btn" id="np-next" aria-label="Next">
                                 <i class="fa-solid fa-forward-step"></i>
                             </button>
-                            <button class="np-btn" aria-label="Repeat">
-                                <i class="fa-solid fa-repeat"></i>
+                            <button
+                                class="np-btn"
+                                id="np-autoplay"
+                                aria-label="Autoplay"
+                                aria-pressed="true"
+                                title="Autoplay aktif"
+                            >
+                                <i class="fa-solid fa-infinity" aria-hidden="true"></i>
                             </button>
                             <button
                                 class="np-btn"
