@@ -22,6 +22,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const playerLibraryStatus = document.getElementById("player-library-status");
   const themeToggleBtn = document.getElementById("theme-toggle");
   const playerAudioStatus = document.getElementById("player-audio-status");
+  const globalSearchInput = document.getElementById("global-search-input");
   const audioPlayer = new Audio();
   audioPlayer.preload = "metadata";
 
@@ -29,14 +30,38 @@ document.addEventListener("DOMContentLoaded", () => {
   const LIBRARY_KEY = "usic_named_libraries";
   const LEGACY_LIBRARY_KEY = "usic_saved_tracks";
   const QUEUE_KEY = "usic_playback_queue";
+  const RECENT_TRACKS_KEY = "usic_recent_tracks";
+  const RECENT_TRACKS_LIMIT = 30;
+  const JUMP_BACK_PAGE_SIZE_MOBILE = 6;
+  const JUMP_BACK_PAGE_SIZE_TABLET = 8;
+  const JUMP_BACK_PAGE_SIZE_DESKTOP = 10;
   const IMAGE_PLACEHOLDERS = {
     song: "assets/images/placeholders/song.svg",
     album: "assets/images/placeholders/album.svg",
     library: "assets/images/placeholders/library.svg",
     artist: "assets/images/placeholders/artist.svg",
   };
+  const LIBRARY_LOGO_PRESETS = [
+    { id: "library", label: "Default", src: IMAGE_PLACEHOLDERS.library },
+    { id: "song", label: "Song", src: IMAGE_PLACEHOLDERS.song },
+    { id: "album", label: "Album", src: IMAGE_PLACEHOLDERS.album },
+    { id: "artist", label: "Artist", src: IMAGE_PLACEHOLDERS.artist },
+  ];
   let activeLibraryId = null;
+  let isLibraryCreateOpen = false;
   let activeArtistId = null;
+  let activeSearchQuery = "";
+  let jumpBackPage = 0;
+  let jumpBackPageCount = 1;
+  const getJumpBackPageSize = () => {
+    if (window.matchMedia("(max-width: 600px)").matches) {
+      return JUMP_BACK_PAGE_SIZE_MOBILE;
+    }
+    if (window.matchMedia("(max-width: 1024px)").matches) {
+      return JUMP_BACK_PAGE_SIZE_TABLET;
+    }
+    return JUMP_BACK_PAGE_SIZE_DESKTOP;
+  };
 
   // Data artis menyimpan album dan lagu secara nested.
   const artists = [
@@ -256,7 +281,7 @@ document.addEventListener("DOMContentLoaded", () => {
             {
               id: "cinema-skrillex-radio-edit",
               title: "Cinema (Skrillex Radio Edit)",
-              duration: "3:11",
+              duration: "5:08",
               audioUrl: "assets/audio/Cinema Skrillex.mp3",
               lyricsUrl:
                 "assets/lyrics/Benny Benassi - Cinema (Skrillex Radio Edit).lrc",
@@ -294,6 +319,16 @@ document.addEventListener("DOMContentLoaded", () => {
       tracks: album.songs,
     })),
   );
+  const catalogTracks = albums.flatMap((album) =>
+    album.tracks.map((track) => ({
+      ...track,
+      artist: album.artist,
+      album: album.title,
+      year: album.year,
+      cover: album.cover,
+      artwork: track.artwork || album.coverUrl || IMAGE_PLACEHOLDERS.song,
+    })),
+  );
 
   // Escape teks sebelum dimasukkan ke dalam template HTML.
   const escapeHTML = (value) =>
@@ -307,6 +342,17 @@ document.addEventListener("DOMContentLoaded", () => {
       };
       return entities[character];
     });
+
+  const renderTrackMenu = (trackId = "") => `
+    <div class="track-menu">
+      <button class="track-menu-toggle" type="button" data-track-menu-toggle aria-label="Opsi lagu" aria-haspopup="true" aria-expanded="false" title="Opsi lainnya">
+        <i class="fa-solid fa-ellipsis-vertical" aria-hidden="true"></i>
+      </button>
+      <div class="track-menu-popover" role="menu" hidden>
+        <button class="track-menu-action" type="button" role="menuitem" data-add-to-queue="${escapeHTML(trackId)}">Add to Queue</button>
+      </div>
+    </div>
+  `;
 
   const normalizeQueueSong = (song) => {
     if (
@@ -332,6 +378,33 @@ document.addEventListener("DOMContentLoaded", () => {
       normalized.year = song.year;
     }
     return normalized;
+  };
+
+  const readRecentlyPlayed = () => {
+    const storedTracks = localStorage.getItem(RECENT_TRACKS_KEY);
+    if (storedTracks === null) return [];
+
+    const parsedTracks = JSON.parse(storedTracks);
+    if (!Array.isArray(parsedTracks)) {
+      throw new Error("Data riwayat pemutaran tidak valid.");
+    }
+    return parsedTracks
+      .map(normalizeQueueSong)
+      .slice(0, RECENT_TRACKS_LIMIT);
+  };
+
+  const rememberTrack = (track) => {
+    const normalizedTrack = normalizeQueueSong(track);
+    const recentTracks = readRecentlyPlayed().filter(
+      (item) => item.id !== normalizedTrack.id,
+    );
+    recentTracks.unshift(normalizedTrack);
+    localStorage.setItem(
+      RECENT_TRACKS_KEY,
+      JSON.stringify(recentTracks.slice(0, RECENT_TRACKS_LIMIT)),
+    );
+    jumpBackPage = 0;
+    renderJumpBackIn();
   };
 
   const readQueueState = () => {
@@ -366,17 +439,10 @@ document.addEventListener("DOMContentLoaded", () => {
     queueStorageError = `Gagal membaca Queue: ${error.message}`;
   }
 
-  const updatePlayerQueueCount = () => {
-    const queueCount = document.getElementById("player-queue-count");
-    if (queueCount) queueCount.textContent = String(queueState.upNext.length);
-  };
-
-  updatePlayerQueueCount();
-
   const writeQueueState = () => {
     localStorage.setItem(QUEUE_KEY, JSON.stringify(queueState));
     queueStorageError = "";
-    updatePlayerQueueCount();
+    renderPlayerNowPlaying();
   };
 
   const updateQueueState = (nextState) => {
@@ -420,6 +486,8 @@ document.addEventListener("DOMContentLoaded", () => {
             !library ||
             typeof library.id !== "string" ||
             typeof library.name !== "string" ||
+            (library.artwork !== undefined &&
+              typeof library.artwork !== "string") ||
             !Array.isArray(library.tracks) ||
             library.tracks.some(
               (track) =>
@@ -542,6 +610,194 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
   };
 
+  const renderJumpBackIn = () => {
+    const recentContent = document.getElementById("jump-back-grid");
+    if (!recentContent) return;
+
+    const controls = document.getElementById("jump-back-controls");
+    const previousButton = controls?.querySelector("[data-jump-back-prev]");
+    const nextButton = controls?.querySelector("[data-jump-back-next]");
+    const pageLabel = document.getElementById("jump-back-page");
+
+    try {
+      const tracks = readRecentlyPlayed();
+      const pageSize = getJumpBackPageSize();
+      jumpBackPageCount = Math.max(
+        1,
+        Math.ceil(tracks.length / pageSize),
+      );
+      jumpBackPage = Math.min(jumpBackPage, jumpBackPageCount - 1);
+      if (controls) controls.hidden = jumpBackPageCount <= 1;
+      if (previousButton) previousButton.disabled = jumpBackPage === 0;
+      if (nextButton) {
+        nextButton.disabled = jumpBackPage >= jumpBackPageCount - 1;
+      }
+      if (pageLabel) {
+        pageLabel.textContent = `${jumpBackPage + 1} / ${jumpBackPageCount}`;
+      }
+
+      const visibleTracks = tracks.slice(
+        jumpBackPage * pageSize,
+        (jumpBackPage + 1) * pageSize,
+      );
+      recentContent.innerHTML = tracks.length
+        ? `<div class="jump-grid">
+            ${visibleTracks
+            .map(
+              (track) => `
+                <button class="jump-card" type="button" data-play-recent="${escapeHTML(track.id)}">
+                  <span class="jump-thumb">
+                    <img src="${escapeHTML(track.artwork || IMAGE_PLACEHOLDERS.song)}" data-fallback="${IMAGE_PLACEHOLDERS.song}" alt="" loading="lazy">
+                  </span>
+                  <span class="jump-info">
+                    <h4>${escapeHTML(track.title)}</h4>
+                    <p>${escapeHTML(track.artist)}</p>
+                  </span>
+                </button>
+              `,
+            )
+            .join("")}
+          </div>`
+        : '<p class="empty-library jump-empty">Lagu yang kamu putar akan muncul di sini.</p>';
+    } catch (error) {
+      jumpBackPage = 0;
+      jumpBackPageCount = 1;
+      if (controls) controls.hidden = true;
+      recentContent.innerHTML = `<p class="empty-library jump-empty is-error">${escapeHTML(error.message)}</p>`;
+    }
+  };
+
+  let lastJumpBackPageSize = getJumpBackPageSize();
+  window.addEventListener("resize", () => {
+    const pageSize = getJumpBackPageSize();
+    if (pageSize === lastJumpBackPageSize) return;
+
+    lastJumpBackPageSize = pageSize;
+    jumpBackPage = 0;
+    renderJumpBackIn();
+  });
+
+  const renderSearchAlbumCard = (album) => `
+    <button class="album-card" type="button" data-open-search-album="${escapeHTML(album.id)}">
+      <span class="album-cover ${escapeHTML(getCoverClass(album.cover))}" aria-hidden="true">
+        <img class="album-cover-image" src="${escapeHTML(album.coverUrl || IMAGE_PLACEHOLDERS.album)}" data-fallback="${IMAGE_PLACEHOLDERS.album}" alt="" loading="lazy">
+        <span class="album-art-title">${escapeHTML(album.title)}</span>
+      </span>
+      <h2>${escapeHTML(album.title)}</h2>
+      <p class="album-meta">${escapeHTML(album.artist)} &middot; ${album.year}</p>
+    </button>
+  `;
+
+  const renderSearchArtistCard = (artist) => `
+    <button class="artist-card" type="button" data-open-artist="${escapeHTML(artist.id)}">
+      <img src="${escapeHTML(artist.image || IMAGE_PLACEHOLDERS.artist)}" data-fallback="${IMAGE_PLACEHOLDERS.artist}" alt="Foto ${escapeHTML(artist.name)}" loading="lazy">
+      <h2>${escapeHTML(artist.name)}</h2>
+      <p>${escapeHTML(artist.genre)}</p>
+    </button>
+  `;
+
+  const renderSearchPage = (query = activeSearchQuery) => {
+    const searchContent = document.getElementById("search-content");
+    if (!searchContent) return;
+
+    const normalizedQuery = query.trim().toLocaleLowerCase();
+    if (!normalizedQuery) {
+      searchContent.innerHTML = `
+        <div class="search-results">
+          <section class="search-results-section">
+            <h2>Artis</h2>
+            <div class="artist-grid">${artists.map(renderSearchArtistCard).join("")}</div>
+          </section>
+          <section class="search-results-section">
+            <h2>Album</h2>
+            <div class="album-grid">${albums.map(renderSearchAlbumCard).join("")}</div>
+          </section>
+        </div>
+      `;
+      return;
+    }
+
+    const matchingTracks = catalogTracks.filter((track) =>
+      [track.title, track.artist, track.album]
+        .join(" ")
+        .toLocaleLowerCase()
+        .includes(normalizedQuery),
+    );
+    const matchingAlbums = albums.filter((album) =>
+      [album.title, album.artist].join(" ").toLocaleLowerCase().includes(normalizedQuery),
+    );
+    const matchingArtists = artists.filter((artist) =>
+      [artist.name, artist.genre].join(" ").toLocaleLowerCase().includes(normalizedQuery),
+    );
+    const resultCount =
+      matchingTracks.length + matchingAlbums.length + matchingArtists.length;
+
+    if (!resultCount) {
+      searchContent.innerHTML = `<p class="empty-library">Tidak ada hasil untuk “${escapeHTML(query.trim())}”.</p>`;
+      return;
+    }
+
+    searchContent.innerHTML = `
+      <p class="search-results-summary">${resultCount} hasil untuk “${escapeHTML(query.trim())}”</p>
+      <div class="search-results">
+        ${
+          matchingTracks.length
+            ? `
+              <section class="search-results-section">
+                <h2>Lagu</h2>
+                <div class="track-list">
+                  ${matchingTracks
+                    .map(
+                      (track, index) => `
+                        <article class="track-row">
+                          <img class="track-artwork" src="${escapeHTML(track.artwork)}" data-fallback="${IMAGE_PLACEHOLDERS.song}" alt="" loading="lazy">
+                          <span class="track-number">${index + 1}</span>
+                          <div class="track-meta">
+                            <h3>${escapeHTML(track.title)}</h3>
+                            <p>${escapeHTML(track.artist)} &middot; ${escapeHTML(track.album)}</p>
+                          </div>
+                          <div class="track-actions">
+                            <span class="track-duration">${escapeHTML(track.duration)}</span>
+                            <button class="play-track-button" type="button" data-play-album-track="${escapeHTML(track.id)}">Play</button>
+                            ${renderTrackMenu(track.id)}
+                          </div>
+                        </article>
+                      `,
+                    )
+                    .join("")}
+                </div>
+              </section>
+            `
+            : ""
+        }
+        ${
+          matchingAlbums.length
+            ? `
+              <section class="search-results-section">
+                <h2>Album</h2>
+                <div class="album-grid">
+                  ${matchingAlbums.map(renderSearchAlbumCard).join("")}
+                </div>
+              </section>
+            `
+            : ""
+        }
+        ${
+          matchingArtists.length
+            ? `
+              <section class="search-results-section">
+                <h2>Artis</h2>
+                <div class="artist-grid">
+                  ${matchingArtists.map(renderSearchArtistCard).join("")}
+                </div>
+              </section>
+            `
+            : ""
+        }
+      </div>
+    `;
+  };
+
   // Tampilkan koleksi yang sudah dibuat pada sidebar YOUR LIBRARY.
   const renderSidebarLibraries = () => {
     const libraryList = document.getElementById("user-library-list");
@@ -554,7 +810,7 @@ document.addEventListener("DOMContentLoaded", () => {
             .map(
               (library) => `
                 <li class="library-item nav-link" data-target="library" data-library-id="${escapeHTML(library.id)}">
-                  <div class="item-thumb"><img class="library-artwork" src="${IMAGE_PLACEHOLDERS.library}" data-fallback="${IMAGE_PLACEHOLDERS.library}" alt=""></div>
+                  <div class="item-thumb"><img class="library-artwork" src="${escapeHTML(library.artwork || library.tracks[0]?.artwork || IMAGE_PLACEHOLDERS.library)}" data-fallback="${IMAGE_PLACEHOLDERS.library}" alt=""></div>
                   <div class="item-info">
                     <h4>${escapeHTML(library.name)}</h4>
                     <p>${library.tracks.length} lagu</p>
@@ -646,7 +902,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 <div class="track-actions">
                   <span class="track-duration">${escapeHTML(track.duration)}</span>
                   <button class="play-track-button" type="button" data-play-album-track="${escapeHTML(track.id)}">Play</button>
-                  <button class="queue-action-button" type="button" data-add-to-queue="${escapeHTML(track.id)}">Add to Queue</button>
+                  ${renderTrackMenu(track.id)}
                   <label class="sr-only" for="library-target-${escapeHTML(track.id)}">Pilih Library untuk ${escapeHTML(track.title)}</label>
                   <select class="library-target-select" id="library-target-${escapeHTML(track.id)}" data-library-for="${escapeHTML(track.id)}" ${libraries.length ? "" : "disabled"}>
                     <option value="">Pilih Library</option>
@@ -740,10 +996,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (activeLibraryId && !library) activeLibraryId = null;
 
     if (library) {
+      isLibraryCreateOpen = false;
       libraryContent.innerHTML = `
         <button class="text-button" type="button" data-show-libraries>&larr; Semua Library</button>
         <header class="library-detail-header">
-          <div class="item-thumb"><img class="library-artwork" src="${IMAGE_PLACEHOLDERS.library}" data-fallback="${IMAGE_PLACEHOLDERS.library}" alt=""></div>
+          <div class="item-thumb"><img class="library-artwork" src="${escapeHTML(library.artwork || library.tracks[0]?.artwork || IMAGE_PLACEHOLDERS.library)}" data-fallback="${IMAGE_PLACEHOLDERS.library}" alt=""></div>
           <div>
             <p class="eyebrow">LIBRARY</p>
             <h2>${escapeHTML(library.name)}</h2>
@@ -756,7 +1013,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 ${library.tracks
                   .map(
                     (track) => `
-                      <article class="saved-track-row">
+                      <article class="saved-track-row" data-queue-track="${escapeHTML(track.id)}" data-library-id="${escapeHTML(library.id)}">
                         <span class="album-cover ${getCoverClass(track.cover)}" aria-hidden="true">
                           <img class="saved-track-cover-image" src="${escapeHTML(track.artwork || IMAGE_PLACEHOLDERS.song)}" data-fallback="${IMAGE_PLACEHOLDERS.song}" alt="" loading="lazy">
                           <span class="album-art-title">${escapeHTML(track.album || "Library")}</span>
@@ -765,11 +1022,8 @@ document.addEventListener("DOMContentLoaded", () => {
                           <h2>${escapeHTML(track.title)}</h2>
                           <p>${escapeHTML(track.artist)} &middot; ${escapeHTML(track.album || "Album")} (${escapeHTML(track.year || "")})</p>
                         </div>
-                        ${
-                          track.audioUrl
-                            ? `<button class="play-track-button" type="button" data-play-library-track="${escapeHTML(track.id)}" data-from-library="${escapeHTML(library.id)}">Putar</button>`
-                            : ""
-                        }
+                        <button class="play-track-button" type="button" data-play-library-track="${escapeHTML(track.id)}" data-from-library="${escapeHTML(library.id)}">Putar</button>
+                        ${renderTrackMenu()}
                         <button class="remove-track-button" type="button" data-remove-track="${escapeHTML(track.id)}" data-from-library="${escapeHTML(library.id)}">Hapus</button>
                       </article>
                     `,
@@ -784,33 +1038,70 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     libraryContent.innerHTML = `
-      <form class="create-library-form" id="create-library-form">
-        <label for="library-name">Buat Library baru</label>
-        <div class="create-library-controls">
-          <input id="library-name" name="libraryName" type="text" maxlength="40" placeholder="Contoh: Lagu Favorit" required>
-          <button class="create-library-button" type="submit">Buat Library</button>
-        </div>
-      </form>
-      ${statusMessage}
       ${
-        libraries.length
-          ? `<div class="library-collection-grid">
-              ${libraries
-              .map(
-                  (item) => `
-                    <button class="library-collection-card" type="button" data-open-library="${escapeHTML(item.id)}">
-                      <span class="collection-icon"><img class="library-artwork" src="${IMAGE_PLACEHOLDERS.library}" data-fallback="${IMAGE_PLACEHOLDERS.library}" alt=""></span>
-                      <span class="collection-card-info">
-                        <strong>${escapeHTML(item.name)}</strong>
-                        <span>${item.tracks.length} lagu</span>
-                      </span>
-                    </button>
-                  `,
-              )
-              .join("")}
-            </div>`
-          : `<p class="empty-library">Belum ada Library. Buat Library dengan nama di atas, lalu tambahkan lagu dari halaman Album.</p>`
+        isLibraryCreateOpen
+          ? `<form class="create-library-form" id="create-library-form">
+              <label for="library-name">Nama Library</label>
+              <input class="library-name-input" id="library-name" name="libraryName" type="text" maxlength="40" placeholder="Contoh: Lagu Favorit" required>
+              <div class="library-logo-picker">
+                <img
+                  class="library-logo-preview"
+                  id="library-logo-preview"
+                  src="${IMAGE_PLACEHOLDERS.library}"
+                  data-fallback="${IMAGE_PLACEHOLDERS.library}"
+                  alt="Preview logo default"
+                >
+                <div class="library-logo-options">
+                  <span class="library-logo-label">Pilih logo Library</span>
+                  <input id="library-logo-preset" name="libraryArtworkPreset" type="hidden" value="${IMAGE_PLACEHOLDERS.library}">
+                  <div class="library-logo-gallery" role="group" aria-label="Pilihan logo Library">
+                    ${LIBRARY_LOGO_PRESETS.map(
+                      (preset) => `
+                        <button
+                          class="library-logo-option"
+                          type="button"
+                          data-library-logo-preset="${preset.id}"
+                          aria-label="Pilih logo ${preset.label}"
+                          aria-pressed="${preset.id === "library"}"
+                        >
+                          <img src="${preset.src}" data-fallback="${IMAGE_PLACEHOLDERS.library}" alt="">
+                          <span>${preset.label}</span>
+                        </button>
+                      `,
+                    ).join("")}
+                  </div>
+                  <label for="library-logo-file">Atau unggah logo</label>
+                  <input id="library-logo-file" name="libraryArtwork" type="file" accept="image/*">
+                  <p id="library-logo-status" role="status" aria-live="polite">Logo Default dipilih</p>
+                </div>
+              </div>
+              <div class="library-form-actions">
+                <button class="create-library-button" type="submit">Buat Library</button>
+                <button class="library-cancel-button" type="button" data-cancel-create-library>Cancel</button>
+              </div>
+            </form>`
+          : ""
       }
+      ${statusMessage}
+      <div class="library-collection-grid">
+        ${libraries
+          .map(
+            (item) => `
+              <button class="library-collection-card" type="button" data-open-library="${escapeHTML(item.id)}">
+                <span class="collection-icon"><img class="library-artwork" src="${escapeHTML(item.artwork || item.tracks[0]?.artwork || IMAGE_PLACEHOLDERS.library)}" data-fallback="${IMAGE_PLACEHOLDERS.library}" alt="" loading="lazy"></span>
+                <span class="collection-card-info">
+                  <strong>${escapeHTML(item.name)}</strong>
+                  <span>${item.tracks.length} songs</span>
+                </span>
+              </button>
+            `,
+          )
+          .join("")}
+        <button class="library-create-card" type="button" data-create-library-shortcut>
+          <span class="library-create-card-icon"><i class="fa-solid fa-plus" aria-hidden="true"></i></span>
+          <span>Buat Library</span>
+        </button>
+      </div>
     `;
   };
 
@@ -868,14 +1159,96 @@ document.addEventListener("DOMContentLoaded", () => {
                   )
                   .join("")}
               </ol>`
-            : `<p class="queue-empty">Belum ada lagu di Up Next. Tambahkan lagu dari halaman Album.</p>`
+            : ""
         }
       </section>
     `;
   };
 
+  const renderPlayerNowPlaying = () => {
+    const nowPlayingContent = document.getElementById(
+      "player-now-playing-content",
+    );
+    if (!nowPlayingContent) return;
+
+    if (queueStorageError) {
+      nowPlayingContent.innerHTML = `<p class="feature-message is-error" role="alert">${escapeHTML(queueStorageError)}</p>`;
+      return;
+    }
+
+    nowPlayingContent.innerHTML = `
+      ${
+        queueState.nowPlaying
+          ? `<div class="player-now-playing-row">
+              <img src="${escapeHTML(queueState.nowPlaying.artwork || IMAGE_PLACEHOLDERS.song)}" data-fallback="${IMAGE_PLACEHOLDERS.song}" alt="">
+              <div>
+                <h3>${escapeHTML(queueState.nowPlaying.title)}</h3>
+                <p>${escapeHTML(queueState.nowPlaying.artist)} &middot; ${escapeHTML(queueState.nowPlaying.album)}</p>
+              </div>
+            </div>`
+          : ""
+      }
+      ${
+        queueState.upNext.length
+          ? `<section class="player-up-next" aria-labelledby="player-up-next-heading">
+              <h3 id="player-up-next-heading">Up Next</h3>
+              <ol class="player-up-next-list">
+                ${queueState.upNext
+                  .map(
+                    (song) => `
+                      <li>
+                        <button class="player-up-next-track" type="button" data-play-queue="${escapeHTML(song.id)}" aria-label="Play ${escapeHTML(song.title)} by ${escapeHTML(song.artist)}">
+                          <img src="${escapeHTML(song.artwork || IMAGE_PLACEHOLDERS.song)}" data-fallback="${IMAGE_PLACEHOLDERS.song}" alt="" loading="lazy">
+                          <span>
+                            <strong>${escapeHTML(song.title)}</strong>
+                            <small>${escapeHTML(song.artist)} &middot; ${escapeHTML(song.album)}</small>
+                          </span>
+                        </button>
+                      </li>
+                    `,
+                  )
+                  .join("")}
+              </ol>
+            </section>`
+          : ""
+      }
+    `;
+  };
+
+  renderPlayerNowPlaying();
+
+  const readLibraryLogo = (file) => {
+    if (!file.type.startsWith("image/")) {
+      return Promise.reject(new Error("Pilih file gambar untuk logo Library."));
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      return Promise.reject(new Error("Ukuran logo maksimal 2 MB."));
+    }
+
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.addEventListener(
+        "load",
+        () => {
+          if (typeof reader.result !== "string") {
+            reject(new Error("File logo tidak dapat dibaca."));
+            return;
+          }
+          resolve(reader.result);
+        },
+        { once: true },
+      );
+      reader.addEventListener(
+        "error",
+        () => reject(new Error("Gagal membaca file logo.")),
+        { once: true },
+      );
+      reader.readAsDataURL(file);
+    });
+  };
+
   // Buat koleksi bernama agar dapat dipilih dari sidebar dan halaman Album.
-  const createLibrary = (name) => {
+  const createLibrary = (name, artwork = IMAGE_PLACEHOLDERS.library) => {
     try {
       const trimmedName = name.trim();
       if (!trimmedName) {
@@ -897,10 +1270,12 @@ document.addEventListener("DOMContentLoaded", () => {
         id: `library-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
         name: trimmedName,
         tracks: [],
+        artwork,
       };
       libraries.push(library);
       writeLibraries(libraries);
       activeLibraryId = library.id;
+      isLibraryCreateOpen = false;
       renderSidebarLibraries();
       renderLibraryPage(`Library "${library.name}" berhasil dibuat.`);
     } catch (error) {
@@ -983,6 +1358,34 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!playerAudioStatus) return;
     playerAudioStatus.textContent = message;
     playerAudioStatus.classList.toggle("is-error", isError);
+  };
+
+  const closeTrackMenus = (exceptMenu = null) => {
+    document.querySelectorAll(".track-menu.is-open").forEach((menu) => {
+      if (menu === exceptMenu) return;
+      menu.classList.remove("is-open");
+      menu.closest(".trending-card")?.classList.remove("is-menu-open");
+      menu.querySelector(".track-menu-popover").hidden = true;
+      menu.querySelector("[data-track-menu-toggle]").setAttribute(
+        "aria-expanded",
+        "false",
+      );
+    });
+  };
+
+  const showQueueActionFeedback = (message, isError = false) => {
+    if (!mainContent) return;
+    let status = document.getElementById("queue-action-status");
+    if (!status) {
+      status = document.createElement("p");
+      status.id = "queue-action-status";
+      status.className = "feature-message";
+      status.setAttribute("aria-live", "polite");
+      mainContent.prepend(status);
+    }
+    status.textContent = message;
+    status.classList.toggle("is-error", isError);
+    status.setAttribute("role", isError ? "alert" : "status");
   };
 
   const updateLikeButton = (liked) => {
@@ -1281,6 +1684,13 @@ document.addEventListener("DOMContentLoaded", () => {
       const htmlText = await response.text();
       mainContent.innerHTML = htmlText;
 
+      if (pageName === "home") {
+        getTrackElements().forEach((card) => {
+          card.insertAdjacentHTML("beforeend", renderTrackMenu());
+        });
+        renderJumpBackIn();
+      }
+
       // Tandai menu navigasi yang sedang aktif di sidebar kiri
       document.querySelectorAll(".main-nav .nav-link").forEach((nav) => {
         nav.classList.remove("active");
@@ -1301,6 +1711,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (pageName === "library") renderLibraryPage();
       if (pageName === "queue") renderQueuePage();
       if (pageName === "lyrics") renderLyricsPage();
+      if (pageName === "search") renderSearchPage(activeSearchQuery);
     } catch (error) {
       mainContent.innerHTML = `<div style="padding: 2rem; color: #ff5555;"><h3>Error: ${error.message}</h3></div>`;
     }
@@ -1339,6 +1750,14 @@ document.addEventListener("DOMContentLoaded", () => {
     npAddToLibraryBtn?.setAttribute("aria-expanded", "false");
     setPlayerLibraryStatus();
     setPlayerAudioStatus();
+    try {
+      rememberTrack(currentTrack);
+    } catch (error) {
+      setPlayerAudioStatus(
+        `Gagal menyimpan riwayat pemutaran: ${error.message}`,
+        true,
+      );
+    }
     syncCurrentTrackLike();
 
     elapsedSeconds = 0;
@@ -1553,6 +1972,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // Satu event listener untuk menangani semua aksi klik di halaman
   document.body.addEventListener("click", (e) => {
+    if (!e.target.closest(".track-menu")) closeTrackMenus();
+
+    const menuToggle = e.target.closest("[data-track-menu-toggle]");
+    if (menuToggle) {
+      const menu = menuToggle.closest(".track-menu");
+      const popover = menu?.querySelector(".track-menu-popover");
+      if (!menu || !popover) return;
+      const shouldOpen = popover.hidden;
+      closeTrackMenus(menu);
+      popover.hidden = !shouldOpen;
+      menu.classList.toggle("is-open", shouldOpen);
+      menu.closest(".trending-card")?.classList.toggle(
+        "is-menu-open",
+        shouldOpen,
+      );
+      menuToggle.setAttribute("aria-expanded", String(shouldOpen));
+      return;
+    }
+
     // Toggle Dark Mode / Light Mode
     if (e.target.closest("#theme-toggle")) {
       const currentTheme = document.documentElement.getAttribute("data-theme");
@@ -1563,8 +2001,41 @@ document.addEventListener("DOMContentLoaded", () => {
     // Buka form Library dan langsung fokus ke kolom nama.
     if (e.target.closest("[data-create-library-shortcut]")) {
       activeLibraryId = null;
+      isLibraryCreateOpen = true;
       loadPage("library").then(() => {
         document.getElementById("library-name")?.focus();
+      });
+      return;
+    }
+
+    if (e.target.closest("[data-cancel-create-library]")) {
+      isLibraryCreateOpen = false;
+      renderLibraryPage();
+      return;
+    }
+
+    const logoPresetButton = e.target.closest("[data-library-logo-preset]");
+    if (logoPresetButton) {
+      const preset = LIBRARY_LOGO_PRESETS.find(
+        (item) => item.id === logoPresetButton.dataset.libraryLogoPreset,
+      );
+      if (!preset) return;
+      const logoInput = document.getElementById("library-logo-file");
+      const selectedPreset = document.getElementById("library-logo-preset");
+      const logoPreview = document.getElementById("library-logo-preview");
+      const logoStatus = document.getElementById("library-logo-status");
+      if (logoInput) logoInput.value = "";
+      if (selectedPreset) selectedPreset.value = preset.src;
+      if (logoPreview) logoPreview.src = preset.src;
+      if (logoStatus) {
+        logoStatus.textContent = `Logo ${preset.label} dipilih`;
+        logoStatus.classList.remove("is-error");
+      }
+      document.querySelectorAll("[data-library-logo-preset]").forEach((button) => {
+        button.setAttribute(
+          "aria-pressed",
+          String(button === logoPresetButton),
+        );
       });
       return;
     }
@@ -1585,11 +2056,63 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    if (e.target.closest("[data-jump-back-prev]")) {
+      jumpBackPage = Math.max(0, jumpBackPage - 1);
+      renderJumpBackIn();
+      return;
+    }
+
+    if (e.target.closest("[data-jump-back-next]")) {
+      jumpBackPage = Math.min(
+        jumpBackPageCount - 1,
+        jumpBackPage + 1,
+      );
+      renderJumpBackIn();
+      return;
+    }
+
+    const recentTrackButton = e.target.closest("[data-play-recent]");
+    if (recentTrackButton) {
+      try {
+        const track = readRecentlyPlayed().find(
+          (item) => item.id === recentTrackButton.dataset.playRecent,
+        );
+        if (track) playTrack(track, [track], 0);
+        else renderJumpBackIn();
+      } catch (error) {
+        setPlayerAudioStatus(
+          `Gagal memuat riwayat pemutaran: ${error.message}`,
+          true,
+        );
+      }
+      return;
+    }
+
     // Buka album atau pilih lagu untuk dimasukkan ke Library tertentu.
     const artistCard = e.target.closest("[data-open-artist]");
     if (artistCard) {
-      activeArtistId = artistCard.dataset.openArtist;
-      renderArtistDetail(activeArtistId);
+      const artistId = artistCard.dataset.openArtist;
+      if (document.getElementById("artist-content")) {
+        activeArtistId = artistId;
+        renderArtistDetail(artistId);
+      } else {
+        loadPage("artist").then(() => {
+          activeArtistId = artistId;
+          renderArtistDetail(artistId);
+        });
+      }
+      return;
+    }
+
+    const searchAlbumButton = e.target.closest("[data-open-search-album]");
+    if (searchAlbumButton) {
+      const album = albums.find(
+        (item) => item.id === searchAlbumButton.dataset.openSearchAlbum,
+      );
+      if (album) {
+        activeArtistId = null;
+        loadPage("album").then(() => renderAlbumDetail(album));
+      }
       return;
     }
 
@@ -1606,12 +2129,7 @@ document.addEventListener("DOMContentLoaded", () => {
         (track) => track.id === playAlbumTrackButton.dataset.playAlbumTrack,
       );
       if (!selectedTrack) return;
-      if (!selectedTrack.audioUrl) {
-        window.alert(`Memutar: ${selectedTrack.title} — ${album.artist}`);
-        return;
-      }
       const queue = album.tracks
-        .filter((track) => track.audioUrl)
         .map((track) => ({
           ...track,
           artist: album.artist,
@@ -1629,36 +2147,59 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const addQueueButton = e.target.closest("[data-add-to-queue]");
     if (addQueueButton) {
-      const album = albums.find((item) =>
-        item.tracks.some(
-          (track) => track.id === addQueueButton.dataset.addToQueue,
-        ),
-      );
-      const track = album?.tracks.find(
-        (item) => item.id === addQueueButton.dataset.addToQueue,
-      );
-      if (!album || !track) return;
-
+      const trackId = addQueueButton.dataset.addToQueue;
+      const trackRow = addQueueButton.closest(".track-row");
+      const trendingCard = addQueueButton.closest(".trending-card");
+      const savedTrackRow = addQueueButton.closest(".saved-track-row");
+      let song = null;
       try {
-        const added = addToQueue({
-          ...track,
-          artist: album.artist,
-          album: album.title,
-          year: album.year,
-          cover: album.cover,
-          artwork: track.artwork || album.coverUrl || IMAGE_PLACEHOLDERS.song,
-        });
-        renderAlbumDetail(
-          album,
+        if (trackRow) {
+          const album = albums.find((item) =>
+            item.tracks.some((track) => track.id === trackId),
+          );
+          const track = album?.tracks.find((item) => item.id === trackId);
+          if (!album || !track) throw new Error("Lagu tidak ditemukan.");
+          song = {
+            ...track,
+            artist: album.artist,
+            album: album.title,
+            year: album.year,
+            cover: album.cover,
+            artwork: track.artwork || album.coverUrl || IMAGE_PLACEHOLDERS.song,
+          };
+        } else if (trendingCard) {
+          song = {
+            ...parseTrackCard(trendingCard),
+            album: "Single",
+            artwork:
+              trendingCard.querySelector(".trending-artwork")?.src ||
+              IMAGE_PLACEHOLDERS.song,
+          };
+        } else if (savedTrackRow) {
+          const library = readLibraries().find(
+            (item) => item.id === savedTrackRow.dataset.libraryId,
+          );
+          song = library?.tracks.find(
+            (track) => track.id === savedTrackRow.dataset.queueTrack,
+          );
+          if (!song) throw new Error("Lagu di Library tidak ditemukan.");
+        } else {
+          throw new Error("Sumber lagu tidak ditemukan.");
+        }
+
+        const added = addToQueue(song);
+        closeTrackMenus();
+        showQueueActionFeedback(
           added
-            ? `"${track.title}" ditambahkan ke Queue.`
-            : `"${track.title}" sudah ada di Up Next.`,
+            ? `"${song.title}" ditambahkan ke Queue.`
+            : `"${song.title}" sudah ada di Up Next.`,
         );
       } catch (error) {
-        renderAlbumDetail(album, `Gagal menambahkan lagu ke Queue: ${error.message}`);
-        document
-          .querySelector("#album-content .feature-message, #artist-content .feature-message")
-          ?.classList.add("is-error");
+        closeTrackMenus();
+        showQueueActionFeedback(
+          `Gagal menambahkan lagu ke Queue: ${error.message}`,
+          true,
+        );
       }
       return;
     }
@@ -1669,7 +2210,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const library = readLibraries().find(
           (item) => item.id === playLibraryTrackButton.dataset.fromLibrary,
         );
-        const queue = library?.tracks.filter((track) => track.audioUrl) || [];
+        const queue = library?.tracks || [];
         const index = queue.findIndex(
           (track) => track.id === playLibraryTrackButton.dataset.playLibraryTrack,
         );
@@ -1707,6 +2248,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (e.target.closest("[data-show-libraries]")) {
       activeLibraryId = null;
+      isLibraryCreateOpen = false;
       renderLibraryPage();
       return;
     }
@@ -1714,6 +2256,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const libraryCard = e.target.closest("[data-open-library]");
     if (libraryCard) {
       activeLibraryId = libraryCard.dataset.openLibrary;
+      isLibraryCreateOpen = false;
       renderLibraryPage();
       return;
     }
@@ -1746,7 +2289,9 @@ document.addEventListener("DOMContentLoaded", () => {
         playFromQueue(song.id);
         renderQueuePage(`Memutar "${song.title}".`);
       } catch (error) {
-        renderQueuePage(`Gagal memutar lagu dari Queue: ${error.message}`, true);
+        const message = `Gagal memutar lagu dari Queue: ${error.message}`;
+        renderQueuePage(message, true);
+        setPlayerAudioStatus(message, true);
       }
       return;
     }
@@ -1757,7 +2302,9 @@ document.addEventListener("DOMContentLoaded", () => {
         removeFromQueue(removeQueueButton.dataset.removeQueue);
         renderQueuePage("Lagu dihapus dari Up Next.");
       } catch (error) {
-        renderQueuePage(`Gagal menghapus lagu: ${error.message}`, true);
+        const message = `Gagal menghapus lagu: ${error.message}`;
+        renderQueuePage(message, true);
+        setPlayerAudioStatus(message, true);
       }
       return;
     }
@@ -1767,7 +2314,9 @@ document.addEventListener("DOMContentLoaded", () => {
         clearQueue();
         renderQueuePage("Queue berhasil dikosongkan.");
       } catch (error) {
-        renderQueuePage(`Gagal mengosongkan Queue: ${error.message}`, true);
+        const message = `Gagal mengosongkan Queue: ${error.message}`;
+        renderQueuePage(message, true);
+        setPlayerAudioStatus(message, true);
       }
       return;
     }
@@ -1778,8 +2327,12 @@ document.addEventListener("DOMContentLoaded", () => {
       e.preventDefault();
       const targetPage = link.getAttribute("data-target");
       if (targetPage) {
+        if (targetPage === "search") {
+          activeSearchQuery = globalSearchInput?.value.trim() || "";
+        }
         if (targetPage === "library") {
           activeLibraryId = link.dataset.libraryId || null;
+          isLibraryCreateOpen = false;
         }
         if (
           targetPage === "queue" &&
@@ -1909,7 +2462,9 @@ document.addEventListener("DOMContentLoaded", () => {
       moveQueueSong(songId, targetEntry.dataset.queueId);
       renderQueuePage();
     } catch (error) {
-      renderQueuePage(`Gagal mengatur Queue: ${error.message}`, true);
+      const message = `Gagal mengatur Queue: ${error.message}`;
+      renderQueuePage(message, true);
+      setPlayerAudioStatus(message, true);
     }
   });
 
@@ -1924,13 +2479,71 @@ document.addEventListener("DOMContentLoaded", () => {
       });
   });
 
-  // Tangani form pembuatan Library tanpa memuat ulang seluruh aplikasi.
-  document.body.addEventListener("submit", (e) => {
+  document.body.addEventListener("change", (e) => {
+    const logoInput = e.target.closest("#library-logo-file");
+    if (!logoInput) return;
+
+    const file = logoInput.files?.[0];
+    if (!file) return;
+
+    const logoPreview = document.getElementById("library-logo-preview");
+    const logoStatus = document.getElementById("library-logo-status");
+    if (!logoPreview || !logoStatus) return;
+
+    readLibraryLogo(file)
+      .then((artwork) => {
+        const selectedPreset = document.getElementById("library-logo-preset");
+        if (selectedPreset) selectedPreset.value = "";
+        document.querySelectorAll("[data-library-logo-preset]").forEach((button) => {
+          button.setAttribute("aria-pressed", "false");
+        });
+        logoPreview.src = artwork;
+        logoStatus.textContent = file.name;
+        logoStatus.classList.remove("is-error");
+      })
+      .catch((error) => {
+        const selectedPreset = document.getElementById("library-logo-preset");
+        logoPreview.src =
+          selectedPreset?.value || IMAGE_PLACEHOLDERS.library;
+        logoStatus.textContent = error.message;
+        logoStatus.classList.add("is-error");
+      });
+  });
+
+  // Tangani pencarian dan pembuatan Library tanpa memuat ulang aplikasi.
+  document.body.addEventListener("submit", async (e) => {
+    const searchForm = e.target.closest("#global-search-form");
+    if (searchForm) {
+      e.preventDefault();
+      activeSearchQuery = globalSearchInput?.value.trim() || "";
+      loadPage("search");
+      return;
+    }
+
     const form = e.target.closest("#create-library-form");
     if (!form) return;
 
     e.preventDefault();
-    createLibrary(form.elements.libraryName.value);
+    const name = form.elements.libraryName.value;
+    const logoFile = form.querySelector("#library-logo-file")?.files?.[0];
+    const selectedLogo =
+      form.querySelector("#library-logo-preset")?.value ||
+      IMAGE_PLACEHOLDERS.library;
+    if (!logoFile) {
+      createLibrary(name, selectedLogo);
+      return;
+    }
+
+    try {
+      const artwork = await readLibraryLogo(logoFile);
+      createLibrary(name, artwork);
+    } catch (error) {
+      const logoStatus = form.querySelector("#library-logo-status");
+      if (logoStatus) {
+        logoStatus.textContent = error.message;
+        logoStatus.classList.add("is-error");
+      }
+    }
   });
 
   if (queueState.nowPlaying) {

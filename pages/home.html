@@ -3,7 +3,6 @@
     <section class="home-section">
         <div class="hero-banner">
             <h1>Hello, User!</h1>
-            <p>Discover your rhythm and set your music journey in motion.</p>
         </div>
     </section>
 
@@ -12,74 +11,36 @@
         <div class="section-header-large">
             <div>
                 <h2>Jump Back In</h2>
-                <p>Pick up right where you left off</p>
             </div>
-            <a href="#" class="see-all nav-link" data-target="library"
-                >See all</a
-            >
-        </div>
-
-        <div class="jump-grid">
-            <div class="jump-card nav-link" data-target="playlist">
-                <div class="jump-thumb">
-                    <img src="assets/images/placeholders/library.svg" alt="" />
+            <div class="jump-back-header-actions">
+                <div class="jump-back-controls" id="jump-back-controls" hidden>
+                    <button
+                        type="button"
+                        data-jump-back-prev
+                        aria-label="Lagu sebelumnya"
+                        title="Lagu sebelumnya"
+                        disabled
+                    >
+                        <i class="fa-solid fa-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <span id="jump-back-page" aria-live="polite">1 / 1</span>
+                    <button
+                        type="button"
+                        data-jump-back-next
+                        aria-label="Lagu berikutnya"
+                        title="Lagu berikutnya"
+                        disabled
+                    >
+                        <i class="fa-solid fa-chevron-right" aria-hidden="true"></i>
+                    </button>
                 </div>
-                <div class="jump-info">
-                    <h4>Chill Vibes</h4>
-                    <p>Playlist</p>
-                </div>
-            </div>
-
-            <div class="jump-card nav-link" data-target="playlist">
-                <div class="jump-thumb">
-                    <img src="assets/images/placeholders/library.svg" alt="" />
-                </div>
-                <div class="jump-info">
-                    <h4>Stay</h4>
-                    <p>Playlist</p>
-                </div>
-            </div>
-
-            <div class="jump-card nav-link" data-target="album">
-                <div class="jump-thumb">
-                    <img src="assets/images/placeholders/album.svg" alt="" />
-                </div>
-                <div class="jump-info">
-                    <h4>33x</h4>
-                    <p>Perunggu</p>
-                </div>
-            </div>
-
-            <div class="jump-card nav-link" data-target="playlist">
-                <div class="jump-thumb">
-                    <img src="assets/images/placeholders/library.svg" alt="" />
-                </div>
-                <div class="jump-info">
-                    <h4>Road Trip</h4>
-                    <p>Playlist</p>
-                </div>
-            </div>
-
-            <div class="jump-card nav-link" data-target="album">
-                <div class="jump-thumb">
-                    <img src="assets/images/placeholders/album.svg" alt="" />
-                </div>
-                <div class="jump-info">
-                    <h4>Midnights</h4>
-                    <p>Taylor Swift</p>
-                </div>
-            </div>
-
-            <div class="jump-card nav-link" data-target="album">
-                <div class="jump-thumb">
-                    <img src="assets/images/placeholders/album.svg" alt="" />
-                </div>
-                <div class="jump-info">
-                    <h4>Past Life</h4>
-                    <p>Album</p>
-                </div>
+                <a href="#" class="see-all nav-link" data-target="library"
+                    >See all</a
+                >
             </div>
         </div>
+
+        <div id="jump-back-grid"></div>
     </section>
 
     <!-- Trending songs -->
@@ -87,7 +48,6 @@
         <div class="section-header-large">
             <div>
                 <h2>Trending Songs</h2>
-                <p>Top hits dominating the global charts right now</p>
             </div>
             <a href="#" class="see-all nav-link" data-target="category"
                 >See all</a
