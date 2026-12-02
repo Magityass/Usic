@@ -27,8 +27,8 @@
     width: 46%;
     background: linear-gradient(
         135deg,
-        rgba(var(--accent-green-rgb), 0.35),
-        rgba(var(--accent-teal-rgb), 0.3)
+        rgba(var(--hello-accent-green-rgb), 0.35),
+        rgba(var(--hello-accent-teal-rgb), 0.3)
     );
     clip-path: polygon(34% 0, 100% 0, 100% 100%, 0 100%);
     content: "";
@@ -42,11 +42,11 @@
     right: 5%;
     width: 36%;
     aspect-ratio: 1;
-    border: 1px solid rgba(var(--accent-teal-rgb), 0.36);
+    border: 1px solid rgba(var(--hello-accent-teal-rgb), 0.36);
     border-radius: 50%;
     box-shadow:
-        0 0 0 18px rgba(var(--accent-green-rgb), 0.06),
-        inset 0 0 0 24px rgba(var(--accent-teal-rgb), 0.06);
+        0 0 0 18px rgba(var(--hello-accent-green-rgb), 0.06),
+        inset 0 0 0 24px rgba(var(--hello-accent-teal-rgb), 0.06);
     content: "";
     pointer-events: none;
 }
@@ -62,7 +62,7 @@
     letter-spacing: -1px;
     margin-bottom: 6px;
     color: var(--text-main);
-    text-shadow: 0 0 24px rgba(var(--accent-teal-rgb), 0.16);
+    text-shadow: 0 0 24px rgba(var(--hello-accent-teal-rgb), 0.16);
 }
 
 .hero-banner p {
@@ -291,8 +291,8 @@
     width: 36px;
     height: 36px;
     place-items: center;
-    color: #101713;
-    background: #75e0a1;
+    color: var(--bg-base);
+    background: var(--text-main);
     border-radius: 50%;
     opacity: 0;
     transform: translateY(5px);
@@ -372,19 +372,19 @@
 }
 
 .search-mood-calm {
-    background: linear-gradient(135deg, #258f8b, #20434e);
+    background: linear-gradient(135deg, #666666, #252525);
 }
 
 .search-mood-upbeat {
-    background: linear-gradient(135deg, #d38b37, #8b3d58);
+    background: linear-gradient(135deg, #858585, #383838);
 }
 
 .search-mood-focus {
-    background: linear-gradient(135deg, #5369b5, #343b63);
+    background: linear-gradient(135deg, #555555, #222222);
 }
 
 .search-mood-energy {
-    background: linear-gradient(135deg, #bc4e49, #602c60);
+    background: linear-gradient(135deg, #777777, #303030);
 }
 
 .search-mood-card > i,
@@ -756,19 +756,19 @@
 }
 
 .cover-violet {
-    background: linear-gradient(145deg, #c06cff, #32205e 75%);
+    background: linear-gradient(145deg, #888888, #303030 75%);
 }
 
 .cover-blue {
-    background: linear-gradient(145deg, #62d6e8, #173459 75%);
+    background: linear-gradient(145deg, #707070, #252525 75%);
 }
 
 .cover-orange {
-    background: linear-gradient(145deg, #ffae67, #7d2637 75%);
+    background: linear-gradient(145deg, #a0a0a0, #3a3a3a 75%);
 }
 
 .cover-green {
-    background: linear-gradient(145deg, #80d69c, #1d473e 75%);
+    background: linear-gradient(145deg, #808080, #292929 75%);
 }
 
 .album-art-title {
@@ -922,12 +922,12 @@
 
 .track-like-button:hover,
 .track-like-button:focus-visible {
-    color: #ff647c;
+    color: var(--text-main);
     background: var(--bg-elevated);
 }
 
 .track-like-button.is-liked {
-    color: #ff647c;
+    color: var(--text-main);
 }
 
 .track-menu {
@@ -1097,7 +1097,7 @@
 }
 
 .lyrics-message.is-error {
-    color: #ff8585;
+    color: var(--text-main);
 }
 
 .lyric-line {
@@ -1137,7 +1137,7 @@
 }
 
 .feature-message.is-error {
-    color: #ff8585;
+    color: var(--text-main);
 }
 
 @media (max-width: 600px) {
@@ -1192,7 +1192,7 @@
 }
 
 .library-empty.is-error {
-    color: #ff8585;
+    color: var(--text-main);
 }
 
 
@@ -1257,7 +1257,7 @@
 }
 
 .library-delete-button {
-    color: #ff8585;
+    color: var(--text-main);
 }
 
 .library-page-header {
@@ -1384,7 +1384,7 @@
 }
 
 #library-logo-status.is-error {
-    color: #ff8585;
+    color: var(--text-main);
 }
 
 .library-form-actions {
@@ -1395,7 +1395,7 @@
 
 .create-library-button {
     padding: 9px 14px;
-    color: #000;
+    color: var(--bg-base);
     background: var(--accent-green);
     border: 0;
     border-radius: 8px;

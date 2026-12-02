@@ -2108,7 +2108,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (pageName === "search") renderSearchPage(activeSearchQuery);
       if (pageName === "settings") renderDemoAuthPage();
     } catch (error) {
-      mainContent.innerHTML = `<div style="padding: 2rem; color: #ff5555;"><h3>Error: ${error.message}</h3></div>`;
+      mainContent.innerHTML = `<div style="padding: 2rem; color: var(--text-main);"><h3>Error: ${error.message}</h3></div>`;
     }
   };
 

@@ -1,51 +1,55 @@
 /* Tema Dark (Default) */
 :root {
-    --bg-base: #111615;
-    --bg-sidebar: #0b1110;
-    --bg-card: #1b2022;
-    --bg-card-hover: #252d2e;
-    --bg-input: #1a2322;
-    --bg-elevated: #202928;
-    --bg-elevated-hover: #2c3736;
-    --border-subtle: #26312f;
+    --bg-base: #111111;
+    --bg-sidebar: #090909;
+    --bg-card: #1b1b1b;
+    --bg-card-hover: #252525;
+    --bg-input: #1a1a1a;
+    --bg-elevated: #202020;
+    --bg-elevated-hover: #2c2c2c;
+    --border-subtle: #303030;
     --text-main: #ffffff;
-    --text-muted: #9aa8a6;
-    --accent-green: #4db66b;
-    --accent-green-rgb: 77, 182, 107;
-    --accent-teal: #37bbbb;
-    --accent-teal-rgb: 55, 187, 187;
+    --text-muted: #a0a0a0;
+    --accent-green: #f5f5f5;
+    --accent-green-rgb: 245, 245, 245;
+    --accent-teal: #bdbdbd;
+    --accent-teal-rgb: 189, 189, 189;
+    --hello-accent-green-rgb: 77, 182, 107;
+    --hello-accent-teal-rgb: 55, 187, 187;
     --hero-gradient: linear-gradient(
         115deg,
         #173a2d 0%,
         #15534c 55%,
         #142d2d 100%
     );
-    --vinyl-bg: radial-gradient(circle at top right, #203b31 0%, #111a19 65%);
+    --vinyl-bg: radial-gradient(circle at top right, #292929 0%, #151515 65%);
 }
 
 /* Tema Light */
 [data-theme="light"] {
-    --bg-base: #f0f4f4;
-    --bg-sidebar: #f8fbfb;
+    --bg-base: #f3f3f3;
+    --bg-sidebar: #fafafa;
     --bg-card: #ffffff;
-    --bg-card-hover: #e8f1f0;
-    --bg-input: #edf3f3;
-    --bg-elevated: #e3eded;
-    --bg-elevated-hover: #d6e7e5;
-    --border-subtle: #d7e2e1;
-    --text-main: #182321;
-    --text-muted: #647370;
-    --accent-green: #24964b;
-    --accent-green-rgb: 36, 150, 75;
-    --accent-teal: #167f83;
-    --accent-teal-rgb: 22, 127, 131;
+    --bg-card-hover: #eeeeee;
+    --bg-input: #f1f1f1;
+    --bg-elevated: #e7e7e7;
+    --bg-elevated-hover: #dddddd;
+    --border-subtle: #d6d6d6;
+    --text-main: #181818;
+    --text-muted: #656565;
+    --accent-green: #171717;
+    --accent-green-rgb: 23, 23, 23;
+    --accent-teal: #666666;
+    --accent-teal-rgb: 102, 102, 102;
+    --hello-accent-green-rgb: 36, 150, 75;
+    --hello-accent-teal-rgb: 22, 127, 131;
     --hero-gradient: linear-gradient(
         115deg,
         #dff2e7 0%,
         #d8f1ee 55%,
         #e1f1f1 100%
     );
-    --vinyl-bg: radial-gradient(circle at top right, #d7efdf 0%, #e5f1f1 65%);
+    --vinyl-bg: radial-gradient(circle at top right, #e1e1e1 0%, #f0f0f0 65%);
 }
 
 html {
@@ -70,6 +74,10 @@ body {
     transition:
         background-color 0.2s,
         color 0.2s;
+}
+
+img[src*="assets/images/placeholders/"] {
+    filter: grayscale(1);
 }
 
 /* Layout utama */
@@ -602,7 +610,7 @@ body {
 }
 
 .np-cover-like-btn.liked {
-    color: #ff5b5b;
+    color: var(--text-main);
 }
 
 .player-library-picker {
@@ -642,7 +650,7 @@ body {
 
 .player-library-picker-controls button {
     padding: 8px 11px;
-    color: #000;
+    color: var(--bg-base);
     background: var(--accent-green);
     border: 0;
     border-radius: 7px;
@@ -658,7 +666,7 @@ body {
 }
 
 #player-library-status.is-error {
-    color: #ff8585;
+    color: var(--text-main);
 }
 
 #player-audio-status {
@@ -668,7 +676,7 @@ body {
 }
 
 #player-audio-status.is-error {
-    color: #ff8585;
+    color: var(--text-main);
 }
 
 .player-now-playing-panel {
@@ -724,7 +732,7 @@ body {
     height: 38px;
     border-radius: 50%;
     background-color: var(--accent-green);
-    color: #000;
+    color: var(--bg-base);
     border: none;
     display: flex;
     align-items: center;
@@ -1054,7 +1062,7 @@ body {
         height: 34px;
         border-radius: 50%;
         background-color: var(--accent-green);
-        color: #000;
+        color: var(--bg-base);
         border: none;
         display: flex;
         align-items: center;
