@@ -966,6 +966,11 @@
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
 
+.track-menu.opens-right .track-menu-popover {
+    right: auto;
+    left: calc(100% + 6px);
+}
+
 .track-menu-popover[hidden] {
     display: none;
 }
@@ -988,46 +993,51 @@
     background: var(--bg-elevated-hover);
 }
 
+.track-menu-library {
+    position: relative;
+}
+
+.track-menu-library-picker {
+    position: absolute;
+    top: 0;
+    right: calc(100% + 6px);
+    z-index: 31;
+    min-width: 150px;
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 4px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
 .track-menu-library-picker[hidden] {
     display: none;
 }
 
-.track-menu-library-controls {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    padding: 5px;
-}
-
-.track-menu-library-select {
-    min-width: 0;
-    flex: 1;
-    padding: 7px 8px;
+.track-menu-library-option {
+    width: 100%;
+    padding: 9px 10px;
     color: var(--text-main);
-    background: var(--bg-input);
-    border: 1px solid var(--border-subtle);
-    border-radius: 6px;
+    background: transparent;
+    border: 0;
+    border-radius: 5px;
     font: inherit;
     font-size: 0.72rem;
-}
-
-.track-menu-library-add {
-    display: inline-flex;
-    width: 32px;
-    height: 32px;
-    flex: 0 0 32px;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-main);
-    background: var(--bg-elevated);
-    border: 1px solid var(--border-subtle);
-    border-radius: 50%;
+    text-align: left;
     cursor: pointer;
 }
 
-.track-menu-library-add:hover,
-.track-menu-library-add:focus-visible {
+.track-menu-library-option:hover,
+.track-menu-library-option:focus-visible {
     background: var(--bg-elevated-hover);
+}
+
+.track-menu-library-empty {
+    padding: 9px 10px;
+    color: var(--text-muted);
+    font-size: 0.72rem;
 }
 
 .play-track-button {
@@ -1065,6 +1075,21 @@
 
 .saved-track-row {
     justify-content: flex-start;
+}
+
+.saved-track-row .saved-track-icon-button {
+    display: inline-flex;
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border-radius: 50%;
+}
+
+.saved-track-row .track-like-button {
+    flex: 0 0 34px;
 }
 
 .saved-track-row .album-cover {

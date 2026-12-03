@@ -70,12 +70,12 @@
                             <a
                                 href="#"
                                 class="nav-link"
-                                data-target="album"
-                                aria-label="Albums"
-                                title="Albums"
+                                data-target="library"
+                                aria-label="Library"
+                                title="Library"
                             >
-                                <i class="fa-solid fa-compact-disc nav-icon" aria-hidden="true"></i>
-                                <span class="nav-label">Albums</span>
+                                <i class="fa-solid fa-folder nav-icon" aria-hidden="true"></i>
+                                <span class="nav-label">Library</span>
                             </a>
                         </li>
                     </ul>
@@ -84,26 +84,27 @@
                 <div class="library-section">
                     <div class="section-header">
                         <span>YOUR LIBRARY</span>
-                        <div class="library-header-actions">
-                            <button
-                                type="button"
-                                class="library-add-button"
-                                data-create-library-shortcut
-                                aria-label="Buat Library"
-                                title="Buat Library"
-                            >
-                                <i class="fa-solid fa-plus"></i>
-                            </button>
-                            <a
-                                href="#"
-                                class="see-all nav-link"
-                                data-target="library"
-                                >See all</a
-                            >
-                        </div>
                     </div>
                     <ul class="library-list" id="user-library-list"></ul>
                 </div>
+                <a
+                    href="#"
+                    class="user-profile-pill nav-link"
+                    data-target="settings"
+                    aria-label="Buka akun"
+                >
+                    <div class="avatar-circle">
+                        <i class="fa-regular fa-user"></i>
+                    </div>
+                    <span>User</span>
+                    <i
+                        class="fa-solid fa-chevron-down"
+                        style="
+                            font-size: 0.7rem;
+                            color: var(--text-muted);
+                        "
+                    ></i>
+                </a>
             </aside>
 
             <!-- Area tengah -->
@@ -134,7 +135,7 @@
                         </button>
                         <a
                             href="#"
-                            class="user-profile-pill nav-link"
+                            class="user-profile-pill user-profile-pill-mobile nav-link"
                             data-target="settings"
                             aria-label="Buka akun"
                         >
@@ -185,9 +186,6 @@
                         >
                             <i class="fa-regular fa-heart"></i>
                         </button>
-                        <div class="vinyl-disc" id="vinyl-disc">
-                            <div class="vinyl-center"></div>
-                        </div>
                         <div class="vinyl-info">
                             <h3 id="np-title">Thunderclouds</h3>
                             <p id="np-artist">LSD (Sia, Diplo, Labrinth)</p>
@@ -196,6 +194,13 @@
 
                     <div class="np-controls">
                         <div class="np-control-group">
+                            <button
+                                class="np-btn nav-link"
+                                data-target="lyrics"
+                                aria-label="Lyrics"
+                            >
+                                <i class="fa-regular fa-file-lines"></i>
+                            </button>
                             <button class="np-btn" aria-label="Shuffle">
                                 <i class="fa-solid fa-shuffle"></i>
                             </button>
@@ -205,13 +210,6 @@
                                 aria-label="Previous"
                             >
                                 <i class="fa-solid fa-backward-step"></i>
-                            </button>
-                            <button
-                                class="np-btn nav-link"
-                                data-target="lyrics"
-                                aria-label="Lyrics"
-                            >
-                                <i class="fa-regular fa-file-lines"></i>
                             </button>
                         </div>
                         <button

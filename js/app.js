@@ -2,7 +2,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   const mainContent = document.getElementById("main-content");
   const appLayout = document.getElementById("app-layout");
-  const vinylDisc = document.getElementById("vinyl-disc");
   const npTitle = document.getElementById("np-title");
   const npArtist = document.getElementById("np-artist");
   const miniTitle = document.getElementById("mini-title");
@@ -429,8 +428,10 @@ document.addEventListener("DOMContentLoaded", () => {
       <div class="track-menu-popover" role="menu" hidden>
         <button class="track-menu-action" type="button" role="menuitem" data-play-next="${escapeHTML(trackId)}">Putar setelah ini</button>
         <button class="track-menu-action" type="button" role="menuitem" data-add-to-queue="${escapeHTML(trackId)}">Tambah ke Queue</button>
-        <button class="track-menu-action" type="button" role="menuitem" data-toggle-library-picker data-track-menu-id="${escapeHTML(trackId)}" aria-expanded="false">Tambah ke Library</button>
-        <div class="track-menu-library-picker" data-track-library-picker hidden></div>
+        <div class="track-menu-library">
+          <button class="track-menu-action" type="button" role="menuitem" data-toggle-library-picker data-track-menu-id="${escapeHTML(trackId)}" aria-haspopup="menu" aria-expanded="false">Tambah ke Library</button>
+          <div class="track-menu-library-picker" data-track-library-picker role="menu" aria-label="Pilih Library" hidden></div>
+        </div>
       </div>
     </div>
   `;
@@ -1124,6 +1125,11 @@ document.addEventListener("DOMContentLoaded", () => {
       ? `<p class="feature-message ${isError ? "is-error" : ""}" role="${isError ? "alert" : "status"}" aria-live="polite">${escapeHTML(message)}</p>`
       : "";
     const library = libraries.find((item) => item.id === activeLibraryId);
+    const likedTrackIds = new Set(
+      libraries
+        .find((item) => item.id === "liked-songs")
+        ?.tracks.map((track) => track.id) || [],
+    );
 
     if (activeLibraryId && !library) activeLibraryId = null;
 
@@ -1162,9 +1168,14 @@ document.addEventListener("DOMContentLoaded", () => {
                           <h2>${escapeHTML(track.title)}</h2>
                           <p>${escapeHTML(track.artist)} &middot; ${escapeHTML(track.album || "Album")} (${escapeHTML(track.year || "")})</p>
                         </div>
-                        <button class="play-track-button" type="button" data-play-library-track="${escapeHTML(track.id)}" data-from-library="${escapeHTML(library.id)}">Putar</button>
+                        <button class="play-track-button saved-track-icon-button" type="button" data-play-library-track="${escapeHTML(track.id)}" data-from-library="${escapeHTML(library.id)}" aria-label="Putar ${escapeHTML(track.title)}" title="Putar">
+                          <i class="fa-solid fa-play" aria-hidden="true"></i>
+                        </button>
+                        ${renderTrackLikeButton(track.id, likedTrackIds.has(track.id))}
                         ${renderTrackMenu()}
-                        <button class="remove-track-button" type="button" data-remove-track="${escapeHTML(track.id)}" data-from-library="${escapeHTML(library.id)}">Hapus</button>
+                        <button class="remove-track-button saved-track-icon-button" type="button" data-remove-track="${escapeHTML(track.id)}" data-from-library="${escapeHTML(library.id)}" aria-label="Hapus ${escapeHTML(track.title)} dari Library" title="Hapus">
+                          <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                        </button>
                       </article>
                     `,
                   )
@@ -1580,15 +1591,23 @@ document.addEventListener("DOMContentLoaded", () => {
 
       writeLibraries(libraries);
       renderSidebarLibraries();
-      setTrackLikeButtons(normalizedTrack.id, likedIndex === -1);
+      const isLiked = likedIndex === -1;
+      setTrackLikeButtons(normalizedTrack.id, isLiked);
       if (currentTrack?.id === normalizedTrack.id) {
-        updateLikeButton(likedIndex === -1);
+        updateLikeButton(isLiked);
       }
       setPlayerLibraryStatus(
-        likedIndex === -1
+        isLiked
           ? "Lagu ditambahkan ke Liked Songs."
           : "Lagu dihapus dari Liked Songs.",
       );
+      if (
+        !isLiked &&
+        activeLibraryId === "liked-songs" &&
+        document.getElementById("library-content")
+      ) {
+        renderLibraryPage("Lagu dihapus dari Liked Songs.");
+      }
     } catch (error) {
       setPlayerLibraryStatus(`Gagal memperbarui Liked Songs: ${error.message}`, true);
     }
@@ -1665,6 +1684,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.querySelectorAll(".track-menu.is-open").forEach((menu) => {
       if (menu === exceptMenu) return;
       menu.classList.remove("is-open");
+      menu.classList.remove("opens-right");
       menu.closest(".trending-card")?.classList.remove("is-menu-open");
       menu.querySelector(".track-menu-popover").hidden = true;
       menu.querySelector("[data-track-menu-toggle]").setAttribute(
@@ -1850,9 +1870,6 @@ document.addEventListener("DOMContentLoaded", () => {
       : `<i class="fa-solid fa-pause"></i>`;
     if (npPlayBtn) npPlayBtn.innerHTML = iconHtml;
     if (miniPlayBtn) miniPlayBtn.innerHTML = iconHtml;
-    if (vinylDisc)
-      vinylDisc.style.animationPlayState = isPaused ? "paused" : "running";
-    if (appLayout) appLayout.classList.toggle("is-paused", isPaused);
   };
 
   // Ubah teks durasi (misal "3:55") menjadi total detik
@@ -1990,25 +2007,24 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const syncDemoProfileButton = () => {
-    const profileButton = document.querySelector(".user-profile-pill");
-    const profileName = profileButton?.querySelector("span");
-    const avatar = profileButton?.querySelector(".avatar-circle");
     const name = localStorage.getItem(DEMO_AUTH_KEY)?.trim();
-    if (profileName) profileName.textContent = name || "User";
-    if (profileButton) {
+    document.querySelectorAll(".user-profile-pill").forEach((profileButton) => {
+      const profileName = profileButton.querySelector("span");
+      const avatar = profileButton.querySelector(".avatar-circle");
+      if (profileName) profileName.textContent = name || "User";
       profileButton.setAttribute(
         "aria-label",
         name ? `Akun demo ${name}` : "Buka akun",
       );
-    }
-    if (avatar) {
-      avatar.textContent = name ? name.charAt(0).toLocaleUpperCase() : "";
-      if (!name) {
-        const icon = document.createElement("i");
-        icon.className = "fa-regular fa-user";
-        avatar.append(icon);
+      if (avatar) {
+        avatar.textContent = name ? name.charAt(0).toLocaleUpperCase() : "";
+        if (!name) {
+          const icon = document.createElement("i");
+          icon.className = "fa-regular fa-user";
+          avatar.append(icon);
+        }
       }
-    }
+    });
   };
 
   const renderDemoAuthPage = () => {
@@ -2158,7 +2174,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (appLayout) {
       appLayout.classList.add("is-playing");
-      appLayout.classList.remove("is-paused", "is-minimized");
+      appLayout.classList.remove("is-minimized");
     }
 
     clearInterval(timerId);
@@ -2452,6 +2468,18 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!menu || !popover) return;
       const shouldOpen = popover.hidden;
       closeTrackMenus(menu);
+      const menuBounds = menuToggle.getBoundingClientRect();
+      const contentBounds = mainContent?.getBoundingClientRect();
+      const opensRight =
+        contentBounds &&
+        contentBounds.right - menuBounds.right >=
+          menuBounds.left - contentBounds.left;
+      menu.classList.toggle("opens-right", shouldOpen && opensRight);
+      const libraryPicker = menu.querySelector("[data-track-library-picker]");
+      if (libraryPicker) libraryPicker.hidden = true;
+      menu
+        .querySelector("[data-toggle-library-picker]")
+        ?.setAttribute("aria-expanded", "false");
       popover.hidden = !shouldOpen;
       menu.classList.toggle("is-open", shouldOpen);
       menu.closest(".trending-card")?.classList.toggle(
@@ -2701,27 +2729,21 @@ document.addEventListener("DOMContentLoaded", () => {
         if (picker.hidden) {
           const libraries = readLibraries();
           const trackId = libraryPickerToggle.dataset.trackMenuId || "";
-          picker.innerHTML = `
-            <div class="track-menu-library-controls">
-              <select class="track-menu-library-select" aria-label="Pilih Library" data-track-library-select>
-                <option value="">Pilih Library</option>
-                ${libraries
-                  .map(
-                    (library) => `
-                      <option value="${escapeHTML(library.id)}">${escapeHTML(library.name)}</option>
-                    `,
-                  )
-                  .join("")}
-              </select>
-              <button
-                class="track-menu-library-add"
-                type="button"
-                data-add-to-library-menu="${escapeHTML(trackId)}"
-                aria-label="Tambahkan lagu ke Library"
-                title="Tambahkan ke Library"
-              ><i class="fa-solid fa-plus" aria-hidden="true"></i></button>
-            </div>
-          `;
+          picker.innerHTML = libraries.length
+            ? libraries
+                .map(
+                  (library) => `
+                    <button
+                      class="track-menu-library-option"
+                      type="button"
+                      role="menuitem"
+                      data-add-to-library-menu="${escapeHTML(trackId)}"
+                      data-library-id="${escapeHTML(library.id)}"
+                    >${escapeHTML(library.name)}</button>
+                  `,
+                )
+                .join("")
+            : '<p class="track-menu-library-empty">Belum ada Library.</p>';
           picker.hidden = false;
           libraryPickerToggle.setAttribute("aria-expanded", "true");
         } else {
@@ -2740,9 +2762,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (addToLibraryMenuButton) {
       try {
         const song = getTrackActionSong(addToLibraryMenuButton);
-        const selectedLibraryId = addToLibraryMenuButton
-          .closest("[data-track-library-picker]")
-          ?.querySelector("[data-track-library-select]")?.value;
+        const selectedLibraryId = addToLibraryMenuButton.dataset.libraryId;
         if (!selectedLibraryId) {
           throw new Error("Pilih Library terlebih dahulu.");
         }
@@ -3174,7 +3194,7 @@ document.addEventListener("DOMContentLoaded", () => {
     syncPlayerArtwork(currentTrack.artwork);
     totalSeconds = parseDuration(currentTrack.duration);
     if (npDuration) npDuration.textContent = currentTrack.duration;
-    appLayout?.classList.add("is-playing", "is-paused");
+    appLayout?.classList.add("is-playing");
     if (currentTrack.audioUrl) {
       audioPlayer.src = currentTrack.audioUrl;
       audioPlayer.load();
