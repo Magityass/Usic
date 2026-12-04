@@ -232,6 +232,91 @@ document.addEventListener("DOMContentLoaded", () => {
       ],
     },
     {
+      id: "tulus",
+      name: "Tulus",
+      image:
+        "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=800&q=85",
+      genre: "Indonesian Pop",
+      bio: "Tulus menghadirkan lagu pop Indonesia yang hangat, personal, dan mudah dikenang.",
+      albums: [
+        {
+          id: "manusia",
+          title: "Manusia",
+          cover:
+            "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=800&q=85",
+          coverClass: "cover-orange",
+          year: 2022,
+          songs: [
+            {
+              id: "jatuh-suka",
+              title: "Jatuh Suka",
+              duration: "3:55",
+              audioUrl:
+                "assets/audio/TULUS - Jatuh Suka (Official Music Video).mp3",
+              lyricsUrl: "assets/lyrics/Tulus - Jatuh Suka.lrc",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "denny-caknan",
+      name: "Denny Caknan",
+      image:
+        "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=800&q=85",
+      genre: "Dangdut Pop",
+      bio: "Denny Caknan dikenal lewat lagu-lagu Jawa dan dangdut pop yang dekat dengan pendengar.",
+      albums: [
+        {
+          id: "negoro-angin",
+          title: "Negoro Angin",
+          cover:
+            "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=800&q=85",
+          coverClass: "cover-green",
+          year: 2024,
+          songs: [
+            {
+              id: "negoro-angin",
+              title: "Negoro Angin",
+              duration: "5:12",
+              audioUrl:
+                "assets/audio/DENNY CAKNAN - NEGORO ANGIN LIRIK DAN TERJEMAHAN.mp3",
+              lyricsUrl: "assets/lyrics/Denny Caknan - Negoro Angin.lrc",
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "taylor-swift",
+      name: "Taylor Swift",
+      image:
+        "https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&fit=crop&w=800&q=85",
+      genre: "Country Pop",
+      bio: "Taylor Swift adalah penyanyi dan penulis lagu yang dikenal lewat cerita liriknya.",
+      albums: [
+        {
+          id: "fearless-taylor-version",
+          title: "Fearless (Taylor's Version)",
+          cover:
+            "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=800&q=85",
+          coverClass: "cover-violet",
+          year: 2021,
+          songs: [
+            {
+              id: "love-story-taylor-version",
+              title: "Love Story (Taylor's Version)",
+              duration: "3:55",
+              audioUrl:
+                "assets/audio/Taylor Swift - Love Story (Taylor’s Version) [Official Lyric Video].mp3",
+              lyricsUrl:
+                "assets/lyrics/Taylor Swift - Love Story (Taylor’s Version).lrc",
+            },
+          ],
+        },
+      ],
+    },
+    {
       id: "metallica",
       name: "Metallica",
       image:
@@ -378,6 +463,9 @@ document.addEventListener("DOMContentLoaded", () => {
     "cinema-skrillex-radio-edit",
     "langit-sore",
     "master-of-puppets",
+    "jatuh-suka",
+    "negoro-angin",
+    "love-story-taylor-version",
     "mulai-lagi",
     "akar",
     "ruang-kecil",
@@ -666,6 +754,28 @@ document.addEventListener("DOMContentLoaded", () => {
           .join("")}
       </div>
     `;
+  };
+
+  const renderTrendingArtists = () => {
+    const carousel = document.getElementById("trending-artists-carousel");
+    if (!carousel) return;
+
+    carousel.innerHTML = artists
+      .map(
+        (artist) => `
+          <button class="trending-artist-card" type="button" data-open-artist="${escapeHTML(artist.id)}">
+            <img
+              src="${escapeHTML(artist.image || IMAGE_PLACEHOLDERS.artist)}"
+              data-fallback="${IMAGE_PLACEHOLDERS.artist}"
+              alt="Foto ${escapeHTML(artist.name)}"
+              loading="lazy"
+            >
+            <h3>${escapeHTML(artist.name)}</h3>
+            <p>${escapeHTML(artist.genre)}</p>
+          </button>
+        `,
+      )
+      .join("");
   };
 
   const renderArtistDetail = (artistId) => {
@@ -1543,6 +1653,10 @@ document.addEventListener("DOMContentLoaded", () => {
   const parseTrackCard = (card) => {
     const title = card.querySelector("h4")?.textContent.trim() || "Unknown";
     const artist = card.querySelector("p")?.textContent.trim() || "Unknown";
+    const catalogTrack = card.dataset.trackId
+      ? catalogTracks.find((track) => track.id === card.dataset.trackId)
+      : null;
+    if (catalogTrack) return catalogTrack;
     return {
       id: card.dataset.trackId || `${artist.toLowerCase()}::${title.toLowerCase()}`,
       title,
@@ -2099,6 +2213,7 @@ document.addEventListener("DOMContentLoaded", () => {
           card.insertAdjacentHTML("beforeend", renderTrackMenu());
         });
         renderJumpBackIn();
+        renderTrendingArtists();
       }
 
       // Tandai menu navigasi yang sedang aktif di sidebar kiri
@@ -2961,6 +3076,26 @@ document.addEventListener("DOMContentLoaded", () => {
     // Geser daftar Trending Songs ke kiri
     if (e.target.closest("#trending-prev")) {
       const carousel = document.getElementById("trending-carousel");
+      if (carousel)
+        carousel.scrollBy({
+          left: -(carousel.clientWidth + 20),
+          behavior: "smooth",
+        });
+      return;
+    }
+
+    if (e.target.closest("#trending-artists-next")) {
+      const carousel = document.getElementById("trending-artists-carousel");
+      if (carousel)
+        carousel.scrollBy({
+          left: carousel.clientWidth + 20,
+          behavior: "smooth",
+        });
+      return;
+    }
+
+    if (e.target.closest("#trending-artists-prev")) {
+      const carousel = document.getElementById("trending-artists-carousel");
       if (carousel)
         carousel.scrollBy({
           left: -(carousel.clientWidth + 20),

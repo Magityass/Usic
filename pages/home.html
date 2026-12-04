@@ -64,52 +64,52 @@
             </button>
 
             <div class="trending-grid" id="trending-carousel">
-                <div class="trending-card">
+                <div class="trending-card" data-track-id="jatuh-suka">
                     <div class="trending-cover">
-                        <img class="trending-artwork" src="assets/images/placeholders/song.svg" alt="" />
+                        <img class="trending-artwork" src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=800&q=85" alt="Jatuh Suka" />
                     </div>
                     <div class="trending-meta">
                         <div>
-                            <h4>Escapism.</h4>
-                            <p>RAYE, 070 Shake</p>
+                            <h4>Jatuh Suka</h4>
+                            <p>Tulus</p>
                         </div>
-                        <span class="duration">4:32</span>
+                        <span class="duration">3:55</span>
                     </div>
                 </div>
 
-                <div class="trending-card">
+                <div class="trending-card" data-track-id="negoro-angin">
                     <div class="trending-cover">
-                        <img class="trending-artwork" src="assets/images/placeholders/song.svg" alt="" />
+                        <img class="trending-artwork" src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=800&q=85" alt="Negoro Angin" />
                     </div>
                     <div class="trending-meta">
                         <div>
-                            <h4>PILLOWTALK</h4>
-                            <p>ZAYN</p>
+                            <h4>Negoro Angin</h4>
+                            <p>Denny Caknan</p>
                         </div>
-                        <span class="duration">3:23</span>
+                        <span class="duration">5:12</span>
                     </div>
                 </div>
 
-                <div class="trending-card">
+                <div class="trending-card" data-track-id="cinema-skrillex-radio-edit">
                     <div class="trending-cover">
-                        <img class="trending-artwork" src="assets/images/placeholders/song.svg" alt="" />
+                        <img class="trending-artwork" src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=800&q=85" alt="Cinema (Skrillex Radio Edit)" />
                     </div>
                     <div class="trending-meta">
                         <div>
-                            <h4>Blinding Lights</h4>
-                            <p>The Weeknd</p>
+                            <h4>Cinema (Skrillex Radio Edit)</h4>
+                            <p>Benny Benassi</p>
                         </div>
-                        <span class="duration">3:20</span>
+                        <span class="duration">5:08</span>
                     </div>
                 </div>
 
-                <div class="trending-card">
+                <div class="trending-card" data-track-id="love-story-taylor-version">
                     <div class="trending-cover">
-                        <img class="trending-artwork" src="assets/images/placeholders/song.svg" alt="" />
+                        <img class="trending-artwork" src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=800&q=85" alt="Love Story (Taylor's Version)" />
                     </div>
                     <div class="trending-meta">
                         <div>
-                            <h4>Love Story</h4>
+                            <h4>Love Story (Taylor's Version)</h4>
                             <p>Taylor Swift</p>
                         </div>
                         <span class="duration">3:55</span>
@@ -118,7 +118,7 @@
 
                 <div class="trending-card">
                     <div class="trending-cover">
-                        <img class="trending-artwork" src="assets/images/placeholders/song.svg" alt="" />
+                        <img class="trending-artwork" src="https://images.unsplash.com/photo-1494232410401-ad00d5433cfa?auto=format&fit=crop&w=800&q=85" alt="Foto Kita Blur" />
                     </div>
                     <div class="trending-meta">
                         <div>
@@ -131,7 +131,7 @@
 
                 <div class="trending-card">
                     <div class="trending-cover">
-                        <img class="trending-artwork" src="assets/images/placeholders/song.svg" alt="" />
+                        <img class="trending-artwork" src="https://images.unsplash.com/photo-1496293455970-f8581aae0e3b?auto=format&fit=crop&w=800&q=85" alt="33x" />
                     </div>
                     <div class="trending-meta">
                         <div>
@@ -142,16 +142,16 @@
                     </div>
                 </div>
 
-                <div class="trending-card">
+                <div class="trending-card" data-track-id="master-of-puppets">
                     <div class="trending-cover">
-                        <img class="trending-artwork" src="assets/images/placeholders/song.svg" alt="" />
+                        <img class="trending-artwork" src="https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=800&q=85" alt="Master of Puppets" />
                     </div>
                     <div class="trending-meta">
                         <div>
-                            <h4>Starboy</h4>
-                            <p>The Weeknd</p>
+                            <h4>Master of Puppets</h4>
+                            <p>Metallica</p>
                         </div>
-                        <span class="duration">3:50</span>
+                        <span class="duration">8:35</span>
                     </div>
                 </div>
             </div>
@@ -160,6 +160,41 @@
                 class="carousel-btn next"
                 id="trending-next"
                 aria-label="Scroll Right"
+            >
+                <i class="fa-solid fa-chevron-right"></i>
+            </button>
+        </div>
+    </section>
+
+    <!-- Trending artists -->
+    <section class="home-section">
+        <div class="section-header-large">
+            <div>
+                <h2>Trending Artists</h2>
+            </div>
+            <a href="#" class="see-all nav-link" data-target="artist"
+                >See all</a
+            >
+        </div>
+
+        <div class="carousel-wrapper">
+            <button
+                class="carousel-btn prev"
+                id="trending-artists-prev"
+                aria-label="Scroll artists left"
+            >
+                <i class="fa-solid fa-chevron-left"></i>
+            </button>
+
+            <div
+                class="trending-artists-grid"
+                id="trending-artists-carousel"
+            ></div>
+
+            <button
+                class="carousel-btn next"
+                id="trending-artists-next"
+                aria-label="Scroll artists right"
             >
                 <i class="fa-solid fa-chevron-right"></i>
             </button>

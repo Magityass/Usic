@@ -768,6 +768,16 @@ img[src*="assets/images/placeholders/"] {
         display: none;
     }
 
+    .sidebar-left > .user-profile-pill {
+        display: none;
+    }
+
+    .top-right .user-profile-pill-mobile {
+        display: flex;
+        margin-top: 0;
+        padding: 4px;
+    }
+
     .top-search-box {
         width: 100%;
         max-width: 280px;
@@ -892,6 +902,7 @@ img[src*="assets/images/placeholders/"] {
         top: 50%;
         right: 16px;
         gap: 8px;
+        z-index: 26;
         transform: translateY(-50%);
     }
 

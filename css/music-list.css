@@ -467,6 +467,66 @@
     display: none;
 }
 
+.trending-artists-grid {
+    display: flex;
+    gap: 20px;
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    width: 100%;
+    padding: 4px 2px 8px;
+}
+
+.trending-artists-grid::-webkit-scrollbar {
+    display: none;
+}
+
+.trending-artist-card {
+    flex: 0 0 170px;
+    width: 170px;
+    min-width: 170px;
+    scroll-snap-align: start;
+    padding: 14px;
+    color: var(--text-main);
+    text-align: center;
+    background: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    cursor: pointer;
+    transition:
+        background-color 0.2s,
+        transform 0.2s;
+}
+
+.trending-artist-card:hover {
+    background: var(--bg-card-hover);
+    transform: translateY(-3px);
+}
+
+.trending-artist-card img {
+    display: block;
+    width: 118px;
+    height: 118px;
+    margin: 0 auto;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.trending-artist-card h3 {
+    margin-top: 12px;
+    overflow: hidden;
+    font-size: 0.95rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.trending-artist-card p {
+    margin-top: 4px;
+    color: var(--text-muted);
+    font-size: 0.78rem;
+}
+
 /* Ukuran kartu lagu dikunci agar konsisten sebelum dan sesudah dipencet */
 .trending-card {
     position: relative;
