@@ -1645,6 +1645,8 @@ document.addEventListener("DOMContentLoaded", () => {
   let timedLyrics = [];
   let activeLyricIndex = -1;
   let lyricsRequestId = 0;
+  let currentPage = "home";
+  let pageBeforeLyrics = "home";
 
   // Ambil daftar lagu dari kartu lagu yang ada di halaman aktif
   const getTrackElements = () =>
@@ -2041,10 +2043,21 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     if (nextIndex !== activeLyricIndex && nextIndex !== -1) {
-      lyricLines[nextIndex]?.scrollIntoView({
-        block: "center",
-        behavior: "smooth",
-      });
+      const activeLine = lyricLines[nextIndex];
+      if (activeLine) {
+        const lineRect = activeLine.getBoundingClientRect();
+        const containerRect = lyricsContent.getBoundingClientRect();
+        const targetTop =
+          lyricsContent.scrollTop +
+          lineRect.top -
+          containerRect.top -
+          (lyricsContent.clientHeight - lineRect.height) / 2;
+
+        lyricsContent.scrollTo({
+          top: Math.max(0, targetTop),
+          behavior: "smooth",
+        });
+      }
     }
     activeLyricIndex = nextIndex;
   };
@@ -2201,6 +2214,10 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!response.ok) throw new Error(`Halaman ${pageName} belum dibuat`);
 
       const htmlText = await response.text();
+      if (pageName === "lyrics" && currentPage !== "lyrics") {
+        pageBeforeLyrics = currentPage;
+      }
+      currentPage = pageName;
       mainContent.innerHTML = htmlText;
 
       if (pageName === "home") {
@@ -3044,6 +3061,10 @@ document.addEventListener("DOMContentLoaded", () => {
       e.preventDefault();
       const targetPage = link.getAttribute("data-target");
       if (targetPage) {
+        if (targetPage === "lyrics" && currentPage === "lyrics") {
+          loadPage(pageBeforeLyrics);
+          return;
+        }
         if (targetPage === "search") {
           activeSearchQuery = globalSearchInput?.value.trim() || "";
         }
@@ -3052,7 +3073,7 @@ document.addEventListener("DOMContentLoaded", () => {
           isLibraryCreateOpen = false;
         }
         if (
-          targetPage === "queue" &&
+          (targetPage === "queue" || targetPage === "lyrics") &&
           window.matchMedia("(max-width: 600px)").matches
         ) {
           appLayout?.classList.add("is-minimized");
