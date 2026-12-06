@@ -379,7 +379,16 @@
 
                     <div class="np-progress">
                         <span id="np-current">0:00</span>
-                        <div class="np-bar-bg">
+                        <div
+                            class="np-bar-bg"
+                            id="np-bar-bg"
+                            role="slider"
+                            tabindex="0"
+                            aria-label="Posisi lagu"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-valuenow="0"
+                        >
                             <div
                                 class="np-bar-fill"
                                 id="np-bar-fill"
@@ -461,7 +470,16 @@
                     <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
                 </button>
 
-                <div class="mini-progress-bg">
+                <div
+                    class="mini-progress-bg"
+                    id="mini-bar-bg"
+                    role="slider"
+                    tabindex="0"
+                    aria-label="Posisi lagu"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="0"
+                >
                     <div
                         class="mini-progress-fill"
                         id="mini-bar-fill"
@@ -493,7 +511,17 @@
             </section>
         </template>
 
-        <template id="page-category"></template>
+        <template id="page-category">
+            <section class="music-page category-page">
+                <header class="music-page-header">
+                    <p class="eyebrow">JELAJAHI LAGU</p>
+                    <h1>All Songs</h1>
+                    <p>Daftar lengkap lagu yang tersedia di Usic.</p>
+                </header>
+                <div id="category-content" aria-live="polite"></div>
+            </section>
+        </template>
+
         <template id="page-discography"></template>
 
         <template id="page-home">
