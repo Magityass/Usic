@@ -52,11 +52,14 @@ document.addEventListener("DOMContentLoaded", () => {
     library: "assets/images/placeholders/library.svg",
     artist: "assets/images/placeholders/artist.svg",
   };
-  const syncPlayerArtwork = (artwork) => {
-    const source = artwork || IMAGE_PLACEHOLDERS.song;
+  const syncPlayerArtwork = (
+    artwork,
+    fallbackArtwork = IMAGE_PLACEHOLDERS.song,
+  ) => {
+    const source = artwork || fallbackArtwork;
     [miniArtwork, npBackgroundArtwork].forEach((image) => {
       if (!image) return;
-      image.dataset.fallback = IMAGE_PLACEHOLDERS.song;
+      image.dataset.fallback = fallbackArtwork;
       image.dataset.fallbackUsed = "";
       image.src = source;
     });
@@ -416,6 +419,26 @@ document.addEventListener("DOMContentLoaded", () => {
     },
   ];
 
+  const getArtistArtwork = (artistIdOrName) => {
+    const artistName = String(artistIdOrName || "").toLowerCase();
+    return (
+      artists.find(
+        (artist) =>
+          artist.id === artistIdOrName ||
+          artist.name.toLowerCase() === artistName,
+      )?.image || IMAGE_PLACEHOLDERS.artist
+    );
+  };
+  const getTrackArtistArtwork = (track, artistIdOrName) =>
+    getArtistArtwork(artistIdOrName || track?.artistId || track?.artist);
+  const getTrackArtwork = (track, artistIdOrName) => {
+    const artwork = track?.artwork;
+    if (artwork && !artwork.endsWith("/placeholders/song.svg")) {
+      return artwork;
+    }
+    return getTrackArtistArtwork(track, artistIdOrName);
+  };
+
   const albums = artists.flatMap((artist) =>
     artist.albums.map((album) => ({
       ...album,
@@ -434,7 +457,7 @@ document.addEventListener("DOMContentLoaded", () => {
       album: album.title,
       year: album.year,
       cover: album.cover,
-      artwork: track.artwork || album.coverUrl || IMAGE_PLACEHOLDERS.song,
+      artwork: track.artwork || album.coverUrl || getArtistArtwork(album.artistId),
     })),
   );
   const searchMoods = [
@@ -489,7 +512,7 @@ document.addEventListener("DOMContentLoaded", () => {
       album: album.title,
       year: album.year,
       cover: album.cover,
-      artwork: track.artwork || album.coverUrl || IMAGE_PLACEHOLDERS.song,
+      artwork: track.artwork || album.coverUrl || getArtistArtwork(album.artistId),
     }));
   const shuffleTracks = (tracks) => {
     const shuffledTracks = [...tracks];
@@ -860,7 +883,7 @@ document.addEventListener("DOMContentLoaded", () => {
               (track) => `
                 <button class="jump-card" type="button" data-play-recent="${escapeHTML(track.id)}">
                   <span class="jump-thumb">
-                    <img src="${escapeHTML(track.artwork || IMAGE_PLACEHOLDERS.song)}" data-fallback="${IMAGE_PLACEHOLDERS.song}" alt="" loading="lazy">
+                    <img src="${escapeHTML(getTrackArtwork(track))}" data-fallback="${escapeHTML(getTrackArtistArtwork(track))}" alt="" loading="lazy">
                   </span>
                   <span class="jump-info">
                     <h4>${escapeHTML(track.title)}</h4>
@@ -917,7 +940,7 @@ document.addEventListener("DOMContentLoaded", () => {
           .map(
             (track, index) => `
               <article class="track-row">
-                <img class="track-artwork" src="${escapeHTML(track.artwork)}" data-fallback="${IMAGE_PLACEHOLDERS.song}" alt="" loading="lazy">
+                <img class="track-artwork" src="${escapeHTML(getTrackArtwork(track))}" data-fallback="${escapeHTML(getTrackArtistArtwork(track))}" alt="" loading="lazy">
                 <span class="track-number">${index + 1}</span>
                 <div class="track-meta">
                   <h3>${escapeHTML(track.title)}</h3>
@@ -940,7 +963,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const renderSearchFeatureCard = (track) => `
     <button class="search-featured-card" type="button" data-play-album-track="${escapeHTML(track.id)}">
       <span class="search-featured-cover">
-        <img src="${escapeHTML(track.artwork)}" data-fallback="${IMAGE_PLACEHOLDERS.song}" alt="" loading="lazy">
+        <img src="${escapeHTML(getTrackArtwork(track))}" data-fallback="${escapeHTML(getTrackArtistArtwork(track))}" alt="" loading="lazy">
         <span class="search-featured-play" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
       </span>
       <span class="search-featured-title">${escapeHTML(track.title)}</span>
@@ -1200,8 +1223,8 @@ document.addEventListener("DOMContentLoaded", () => {
               <article class="track-row">
                 <img
                   class="track-artwork"
-                  src="${escapeHTML(track.artwork || album.coverUrl || IMAGE_PLACEHOLDERS.song)}"
-                  data-fallback="${IMAGE_PLACEHOLDERS.song}"
+                  src="${escapeHTML(getTrackArtwork(track, album.artistId || album.artist))}"
+                  data-fallback="${escapeHTML(getTrackArtistArtwork(track, album.artistId || album.artist))}"
                   alt=""
                   loading="lazy"
                 >
@@ -1279,7 +1302,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     (track) => `
                       <article class="saved-track-row" data-queue-track="${escapeHTML(track.id)}" data-library-id="${escapeHTML(library.id)}">
                         <span class="album-cover ${getCoverClass(track.cover)}" aria-hidden="true">
-                          <img class="saved-track-cover-image" src="${escapeHTML(track.artwork || IMAGE_PLACEHOLDERS.song)}" data-fallback="${IMAGE_PLACEHOLDERS.song}" alt="" loading="lazy">
+                          <img class="saved-track-cover-image" src="${escapeHTML(getTrackArtwork(track))}" data-fallback="${escapeHTML(getTrackArtistArtwork(track))}" alt="" loading="lazy">
                           <span class="album-art-title">${escapeHTML(track.album || "Library")}</span>
                         </span>
                         <div class="saved-track-meta">
@@ -1389,7 +1412,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ${
           queueState.nowPlaying
             ? `<article class="queue-track-row now-playing-row">
-                <img class="queue-track-artwork" src="${escapeHTML(queueState.nowPlaying.artwork || IMAGE_PLACEHOLDERS.song)}" data-fallback="${IMAGE_PLACEHOLDERS.song}" alt="" loading="lazy">
+                <img class="queue-track-artwork" src="${escapeHTML(getTrackArtwork(queueState.nowPlaying))}" data-fallback="${escapeHTML(getTrackArtistArtwork(queueState.nowPlaying))}" alt="" loading="lazy">
                 <div class="queue-track-info">
                   <h3>${escapeHTML(queueState.nowPlaying.title)}</h3>
                   <p>${escapeHTML(queueState.nowPlaying.artist)} &middot; ${escapeHTML(queueState.nowPlaying.album)}</p>
@@ -1412,7 +1435,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     (song) => `
                       <li class="queue-track-entry" draggable="true" data-queue-id="${escapeHTML(song.id)}">
                         <button class="queue-track-main" type="button" data-play-queue="${escapeHTML(song.id)}" aria-label="Play ${escapeHTML(song.title)} by ${escapeHTML(song.artist)}">
-                          <img class="queue-track-artwork" src="${escapeHTML(song.artwork || IMAGE_PLACEHOLDERS.song)}" data-fallback="${IMAGE_PLACEHOLDERS.song}" alt="" loading="lazy">
+                          <img class="queue-track-artwork" src="${escapeHTML(getTrackArtwork(song))}" data-fallback="${escapeHTML(getTrackArtistArtwork(song))}" alt="" loading="lazy">
                           <span class="queue-track-info">
                             <span class="queue-track-title">${escapeHTML(song.title)}</span>
                             <span class="queue-track-subtitle">${escapeHTML(song.artist)} &middot; ${escapeHTML(song.album)}</span>
@@ -1449,7 +1472,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ${
         queueState.nowPlaying
           ? `<div class="player-now-playing-row">
-              <img src="${escapeHTML(queueState.nowPlaying.artwork || IMAGE_PLACEHOLDERS.song)}" data-fallback="${IMAGE_PLACEHOLDERS.song}" alt="">
+              <img src="${escapeHTML(getTrackArtwork(queueState.nowPlaying))}" data-fallback="${escapeHTML(getTrackArtistArtwork(queueState.nowPlaying))}" alt="">
               <div>
                 <h3>${escapeHTML(queueState.nowPlaying.title)}</h3>
                 <p>${escapeHTML(queueState.nowPlaying.artist)} &middot; ${escapeHTML(queueState.nowPlaying.album)}</p>
@@ -1467,7 +1490,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     (song) => `
                       <li>
                         <button class="player-up-next-track" type="button" data-play-queue="${escapeHTML(song.id)}" aria-label="Play ${escapeHTML(song.title)} by ${escapeHTML(song.artist)}">
-                          <img src="${escapeHTML(song.artwork || IMAGE_PLACEHOLDERS.song)}" data-fallback="${IMAGE_PLACEHOLDERS.song}" alt="" loading="lazy">
+                          <img src="${escapeHTML(getTrackArtwork(song))}" data-fallback="${escapeHTML(getTrackArtistArtwork(song))}" alt="" loading="lazy">
                           <span>
                             <strong>${escapeHTML(song.title)}</strong>
                             <small>${escapeHTML(song.artist)} &middot; ${escapeHTML(song.album)}</small>
@@ -1860,7 +1883,8 @@ document.addEventListener("DOMContentLoaded", () => {
         album: album.title,
         year: album.year,
         cover: album.cover,
-        artwork: track.artwork || album.coverUrl || IMAGE_PLACEHOLDERS.song,
+        artwork:
+          track.artwork || album.coverUrl || getArtistArtwork(album.artistId),
       };
     }
 
@@ -2236,6 +2260,12 @@ document.addEventListener("DOMContentLoaded", () => {
         }
         getTrackElements().forEach((card) => {
           card.insertAdjacentHTML("beforeend", renderTrackMenu());
+          const artwork = card.querySelector(".trending-artwork");
+          if (artwork) {
+            artwork.dataset.fallback = getTrackArtistArtwork(
+              parseTrackCard(card),
+            );
+          }
         });
         renderJumpBackIn();
         renderTrendingArtists();
@@ -2282,7 +2312,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (npArtist) npArtist.textContent = currentTrack.artist;
     if (miniTitle) miniTitle.textContent = currentTrack.title;
     if (miniArtist) miniArtist.textContent = currentTrack.artist;
-    syncPlayerArtwork(currentTrack.artwork);
+    syncPlayerArtwork(
+      getTrackArtwork(currentTrack),
+      getTrackArtistArtwork(currentTrack),
+    );
     try {
       updateQueueState({
         ...queueState,
@@ -3368,7 +3401,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (npArtist) npArtist.textContent = currentTrack.artist;
     if (miniTitle) miniTitle.textContent = currentTrack.title;
     if (miniArtist) miniArtist.textContent = currentTrack.artist;
-    syncPlayerArtwork(currentTrack.artwork);
+    syncPlayerArtwork(
+      getTrackArtwork(currentTrack),
+      getTrackArtistArtwork(currentTrack),
+    );
     totalSeconds = parseDuration(currentTrack.duration);
     if (npDuration) npDuration.textContent = currentTrack.duration;
     appLayout?.classList.add("is-playing");
