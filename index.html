@@ -19,13 +19,78 @@
         <link rel="stylesheet" href="css/music-list.css" />
         <link rel="stylesheet" href="css/artist-podcast.css" />
         <link rel="stylesheet" href="css/user-system.css?v=1" />
+
+        <!-- Perhalus perpindahan menu & halaman -->
+        <style>
+            @media (min-width: 821px) {
+                .main-nav a {
+                    border: 1px solid transparent;
+                    transition:
+                        background-color 0.25s ease,
+                        border-color 0.25s ease,
+                        color 0.2s ease,
+                        transform 0.15s ease;
+                }
+                .main-nav a:not(.active):hover {
+                    background: rgba(var(--accent-teal-rgb), 0.07);
+                }
+                .main-nav a:active {
+                    transform: scale(0.98);
+                }
+                .main-nav a::before {
+                    position: absolute;
+                    top: 50%;
+                    left: 5px;
+                    width: 4px;
+                    height: 55%;
+                    border-radius: 4px;
+                    background: var(--accent-green);
+                    box-shadow: 0 0 12px rgba(var(--accent-green-rgb), 0.45);
+                    content: "";
+                    opacity: 0;
+                    transform: translateY(-50%) scaleY(0.3);
+                    transition:
+                        opacity 0.2s ease,
+                        transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+                }
+                .main-nav a.active::before {
+                    opacity: 1;
+                    transform: translateY(-50%) scaleY(1);
+                }
+            }
+            #main-content > * {
+                animation: page-in 0.24s ease both;
+            }
+            @keyframes page-in {
+                from {
+                    opacity: 0;
+                    transform: translateY(6px);
+                }
+                to {
+                    opacity: 1;
+                    transform: none;
+                }
+            }
+            @media (prefers-reduced-motion: reduce) {
+                #main-content > *,
+                .main-nav a,
+                .main-nav a::before {
+                    animation: none;
+                    transition: none;
+                }
+            }
+        </style>
     </head>
     <body>
         <div class="app-layout" id="app-layout">
             <!-- Sidebar kiri -->
             <aside class="sidebar-left">
                 <div class="brand-logo">
-                    <img class="logo-icon" src="usic-logo.png" alt="Usic logo" />
+                    <img
+                        class="logo-icon"
+                        src="usic-logo.png"
+                        alt="Usic logo"
+                    />
                     <span>Usic</span>
                 </div>
                 <nav class="main-nav">
@@ -38,7 +103,10 @@
                                 aria-label="Home"
                                 title="Home"
                             >
-                                <i class="fa-solid fa-house nav-icon" aria-hidden="true"></i>
+                                <i
+                                    class="fa-solid fa-house nav-icon"
+                                    aria-hidden="true"
+                                ></i>
                                 <span class="nav-label">Home</span>
                             </a>
                         </li>
@@ -50,7 +118,10 @@
                                 aria-label="Search"
                                 title="Search"
                             >
-                                <i class="fa-solid fa-magnifying-glass nav-icon" aria-hidden="true"></i>
+                                <i
+                                    class="fa-solid fa-magnifying-glass nav-icon"
+                                    aria-hidden="true"
+                                ></i>
                                 <span class="nav-label">Search</span>
                             </a>
                         </li>
@@ -62,7 +133,10 @@
                                 aria-label="Artists"
                                 title="Artists"
                             >
-                                <i class="fa-solid fa-microphone-lines nav-icon" aria-hidden="true"></i>
+                                <i
+                                    class="fa-solid fa-microphone-lines nav-icon"
+                                    aria-hidden="true"
+                                ></i>
                                 <span class="nav-label">Artists</span>
                             </a>
                         </li>
@@ -74,7 +148,10 @@
                                 aria-label="Library"
                                 title="Library"
                             >
-                                <i class="fa-solid fa-folder nav-icon" aria-hidden="true"></i>
+                                <i
+                                    class="fa-solid fa-folder nav-icon"
+                                    aria-hidden="true"
+                                ></i>
                                 <span class="nav-label">Library</span>
                             </a>
                         </li>
@@ -87,6 +164,7 @@
                     </div>
                     <ul class="library-list" id="user-library-list"></ul>
                 </div>
+
                 <a
                     href="#"
                     class="user-profile-pill nav-link"
@@ -99,10 +177,7 @@
                     <span>User</span>
                     <i
                         class="fa-solid fa-chevron-down"
-                        style="
-                            font-size: 0.7rem;
-                            color: var(--text-muted);
-                        "
+                        style="font-size: 0.7rem; color: var(--text-muted)"
                     ></i>
                 </a>
             </aside>
@@ -112,9 +187,20 @@
                 <header class="top-bar">
                     <div class="top-left"></div>
 
-                    <form class="top-search-box" id="global-search-form" role="search">
-                        <button class="top-search-submit" type="submit" aria-label="Search">
-                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                    <form
+                        class="top-search-box"
+                        id="global-search-form"
+                        role="search"
+                    >
+                        <button
+                            class="top-search-submit"
+                            type="submit"
+                            aria-label="Search"
+                        >
+                            <i
+                                class="fa-solid fa-magnifying-glass"
+                                aria-hidden="true"
+                            ></i>
                         </button>
                         <input
                             id="global-search-input"
@@ -237,7 +323,11 @@
                             <i class="fa-solid fa-pause"></i>
                         </button>
                         <div class="np-control-group">
-                            <button class="np-btn" id="np-next" aria-label="Next">
+                            <button
+                                class="np-btn"
+                                id="np-next"
+                                aria-label="Next"
+                            >
                                 <i class="fa-solid fa-forward-step"></i>
                             </button>
                             <button
@@ -247,7 +337,10 @@
                                 aria-pressed="true"
                                 title="Autoplay aktif"
                             >
-                                <i class="fa-solid fa-infinity" aria-hidden="true"></i>
+                                <i
+                                    class="fa-solid fa-infinity"
+                                    aria-hidden="true"
+                                ></i>
                             </button>
                             <button
                                 class="np-btn"
@@ -261,15 +354,27 @@
                         </div>
                     </div>
 
-                    <div class="player-library-picker" id="player-library-picker" hidden>
-                        <label for="player-library-select">Tambahkan lagu ke Library</label>
+                    <div
+                        class="player-library-picker"
+                        id="player-library-picker"
+                        hidden
+                    >
+                        <label for="player-library-select">
+                            Tambahkan lagu ke Library
+                        </label>
                         <div class="player-library-picker-controls">
                             <select id="player-library-select">
                                 <option value="">Pilih Library</option>
                             </select>
-                            <button type="button" id="player-library-add">Tambah</button>
+                            <button type="button" id="player-library-add">
+                                Tambah
+                            </button>
                         </div>
-                        <p id="player-library-status" role="status" aria-live="polite"></p>
+                        <p
+                            id="player-library-status"
+                            role="status"
+                            aria-live="polite"
+                        ></p>
                     </div>
 
                     <div class="np-progress">
@@ -283,7 +388,13 @@
                         </div>
                         <span id="np-duration">3:37</span>
                     </div>
-                    <p id="player-audio-status" role="status" aria-live="polite"></p>
+
+                    <p
+                        id="player-audio-status"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+
                     <section
                         class="player-now-playing-panel"
                         aria-labelledby="player-now-playing-heading"
@@ -315,6 +426,7 @@
                         <p id="mini-artist">LSD (Sia, Diplo, Labrinth)</p>
                     </div>
                 </button>
+
                 <div class="mini-controls">
                     <button
                         class="mini-ctrl-btn"
@@ -338,6 +450,7 @@
                         <i class="fa-solid fa-forward-step"></i>
                     </button>
                 </div>
+
                 <button
                     class="mini-restore-btn"
                     id="mini-player-restore"
@@ -347,6 +460,7 @@
                 >
                     <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
                 </button>
+
                 <div class="mini-progress-bg">
                     <div
                         class="mini-progress-fill"
@@ -356,6 +470,459 @@
                 </div>
             </div>
         </div>
+
+        <!-- Template halaman (menggantikan pages/*.html) -->
+        <template id="page-album">
+            <section class="music-page">
+                <header class="music-page-header">
+                    <p class="eyebrow">JELAJAHI MUSIK</p>
+                    <h1>Album</h1>
+                    <p>Pilih album untuk melihat daftar lagu.</p>
+                </header>
+                <div id="album-content"></div>
+            </section>
+        </template>
+
+        <template id="page-artist">
+            <section class="music-page">
+                <header class="music-page-header">
+                    <h1>Artists</h1>
+                    <p>Temukan artis dan jelajahi album mereka.</p>
+                </header>
+                <div id="artist-content"></div>
+            </section>
+        </template>
+
+        <template id="page-category"></template>
+        <template id="page-discography"></template>
+
+        <template id="page-home">
+            <div class="home-view">
+                <!-- Hero banner -->
+                <section class="home-section">
+                    <div class="hero-banner">
+                        <h1 id="home-greeting">Hello, User!</h1>
+                    </div>
+                </section>
+
+                <!-- Jump back in -->
+                <section class="home-section">
+                    <div class="section-header-large">
+                        <div>
+                            <h2>Jump Back In</h2>
+                        </div>
+                        <div class="jump-back-header-actions">
+                            <div
+                                class="jump-back-controls"
+                                id="jump-back-controls"
+                                hidden
+                            >
+                                <button
+                                    type="button"
+                                    data-jump-back-prev
+                                    aria-label="Lagu sebelumnya"
+                                    title="Lagu sebelumnya"
+                                    disabled
+                                >
+                                    <i
+                                        class="fa-solid fa-chevron-left"
+                                        aria-hidden="true"
+                                    ></i>
+                                </button>
+                                <span id="jump-back-page" aria-live="polite"
+                                    >1 / 1</span
+                                >
+                                <button
+                                    type="button"
+                                    data-jump-back-next
+                                    aria-label="Lagu berikutnya"
+                                    title="Lagu berikutnya"
+                                    disabled
+                                >
+                                    <i
+                                        class="fa-solid fa-chevron-right"
+                                        aria-hidden="true"
+                                    ></i>
+                                </button>
+                            </div>
+                            <a
+                                href="#"
+                                class="see-all nav-link"
+                                data-target="library"
+                                >See all</a
+                            >
+                        </div>
+                    </div>
+
+                    <div id="jump-back-grid"></div>
+                </section>
+
+                <!-- Trending songs -->
+                <section class="home-section">
+                    <div class="section-header-large">
+                        <div>
+                            <h2>Trending Songs</h2>
+                        </div>
+                        <a
+                            href="#"
+                            class="see-all nav-link"
+                            data-target="category"
+                            >See all</a
+                        >
+                    </div>
+
+                    <div class="carousel-wrapper">
+                        <button
+                            class="carousel-btn prev"
+                            id="trending-prev"
+                            aria-label="Scroll Left"
+                        >
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+
+                        <div class="trending-grid" id="trending-carousel">
+                            <div
+                                class="trending-card"
+                                data-track-id="jatuh-suka"
+                            >
+                                <div class="trending-cover">
+                                    <img
+                                        class="trending-artwork"
+                                        src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=800&q=85"
+                                        alt="Jatuh Suka"
+                                    />
+                                </div>
+                                <div class="trending-meta">
+                                    <div>
+                                        <h4>Jatuh Suka</h4>
+                                        <p>Tulus</p>
+                                    </div>
+                                    <span class="duration">3:55</span>
+                                </div>
+                            </div>
+
+                            <div
+                                class="trending-card"
+                                data-track-id="negoro-angin"
+                            >
+                                <div class="trending-cover">
+                                    <img
+                                        class="trending-artwork"
+                                        src="https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=800&q=85"
+                                        alt="Negoro Angin"
+                                    />
+                                </div>
+                                <div class="trending-meta">
+                                    <div>
+                                        <h4>Negoro Angin</h4>
+                                        <p>Denny Caknan</p>
+                                    </div>
+                                    <span class="duration">5:12</span>
+                                </div>
+                            </div>
+
+                            <div
+                                class="trending-card"
+                                data-track-id="cinema-skrillex-radio-edit"
+                            >
+                                <div class="trending-cover">
+                                    <img
+                                        class="trending-artwork"
+                                        src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=800&q=85"
+                                        alt="Cinema (Skrillex Radio Edit)"
+                                    />
+                                </div>
+                                <div class="trending-meta">
+                                    <div>
+                                        <h4>Cinema (Skrillex Radio Edit)</h4>
+                                        <p>Benny Benassi</p>
+                                    </div>
+                                    <span class="duration">5:08</span>
+                                </div>
+                            </div>
+
+                            <div
+                                class="trending-card"
+                                data-track-id="love-story-taylor-version"
+                            >
+                                <div class="trending-cover">
+                                    <img
+                                        class="trending-artwork"
+                                        src="https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=800&q=85"
+                                        alt="Love Story (Taylor's Version)"
+                                    />
+                                </div>
+                                <div class="trending-meta">
+                                    <div>
+                                        <h4>Love Story (Taylor's Version)</h4>
+                                        <p>Taylor Swift</p>
+                                    </div>
+                                    <span class="duration">3:55</span>
+                                </div>
+                            </div>
+
+                            <div
+                                class="trending-card"
+                                data-track-id="foto-kita-blur"
+                            >
+                                <div class="trending-cover">
+                                    <img
+                                        class="trending-artwork"
+                                        src="https://images.unsplash.com/photo-1494232410401-ad00d5433cfa?auto=format&fit=crop&w=800&q=85"
+                                        alt="Foto Kita Blur"
+                                    />
+                                </div>
+                                <div class="trending-meta">
+                                    <div>
+                                        <h4>Foto Kita Blur</h4>
+                                        <p>Sal Priadi</p>
+                                    </div>
+                                    <span class="duration">4:12</span>
+                                </div>
+                            </div>
+
+                            <div class="trending-card" data-track-id="33x">
+                                <div class="trending-cover">
+                                    <img
+                                        class="trending-artwork"
+                                        src="https://images.unsplash.com/photo-1496293455970-f8581aae0e3b?auto=format&fit=crop&w=800&q=85"
+                                        alt="33x"
+                                    />
+                                </div>
+                                <div class="trending-meta">
+                                    <div>
+                                        <h4>33x</h4>
+                                        <p>Perunggu</p>
+                                    </div>
+                                    <span class="duration">4:48</span>
+                                </div>
+                            </div>
+
+                            <div
+                                class="trending-card"
+                                data-track-id="master-of-puppets"
+                            >
+                                <div class="trending-cover">
+                                    <img
+                                        class="trending-artwork"
+                                        src="https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=800&q=85"
+                                        alt="Master of Puppets"
+                                    />
+                                </div>
+                                <div class="trending-meta">
+                                    <div>
+                                        <h4>Master of Puppets</h4>
+                                        <p>Metallica</p>
+                                    </div>
+                                    <span class="duration">8:35</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button
+                            class="carousel-btn next"
+                            id="trending-next"
+                            aria-label="Scroll Right"
+                        >
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Trending artists -->
+                <section class="home-section">
+                    <div class="section-header-large">
+                        <div>
+                            <h2>Trending Artists</h2>
+                        </div>
+                        <a
+                            href="#"
+                            class="see-all nav-link"
+                            data-target="artist"
+                            >See all</a
+                        >
+                    </div>
+
+                    <div class="carousel-wrapper">
+                        <button
+                            class="carousel-btn prev"
+                            id="trending-artists-prev"
+                            aria-label="Scroll artists left"
+                        >
+                            <i class="fa-solid fa-chevron-left"></i>
+                        </button>
+
+                        <div
+                            class="trending-artists-grid"
+                            id="trending-artists-carousel"
+                        ></div>
+
+                        <button
+                            class="carousel-btn next"
+                            id="trending-artists-next"
+                            aria-label="Scroll artists right"
+                        >
+                            <i class="fa-solid fa-chevron-right"></i>
+                        </button>
+                    </div>
+                </section>
+            </div>
+        </template>
+
+        <template id="page-library">
+            <section class="music-page library-page">
+                <header class="library-page-header">
+                    <h1>Library</h1>
+                </header>
+                <div id="library-content"></div>
+            </section>
+        </template>
+
+        <template id="page-liked-songs"></template>
+
+        <template id="page-lyrics">
+            <section class="music-page lyrics-page">
+                <header class="music-page-header">
+                    <p class="eyebrow">SEDANG DIPUTAR</p>
+                    <h1>Lirik</h1>
+                    <p id="lyrics-track-info">
+                        Pilih lagu dari Album untuk melihat liriknya.
+                    </p>
+                </header>
+                <div
+                    id="lyrics-content"
+                    class="lyrics-content"
+                    aria-live="polite"
+                ></div>
+            </section>
+        </template>
+
+        <template id="page-playlist"></template>
+        <template id="page-podcast-detail"></template>
+        <template id="page-podcasts"></template>
+
+        <template id="page-queue">
+            <section class="music-page">
+                <header class="music-page-header">
+                    <p class="eyebrow">PEMUTAR</p>
+                    <h1>Queue</h1>
+                    <p>
+                        Atur lagu yang sedang diputar dan daftar lagu
+                        berikutnya.
+                    </p>
+                </header>
+                <div id="queue-content"></div>
+            </section>
+        </template>
+
+        <template id="page-search">
+            <section class="music-page search-page">
+                <header class="music-page-header">
+                    <h1>Search</h1>
+                </header>
+                <div id="search-content" aria-live="polite"></div>
+            </section>
+        </template>
+
+        <template id="page-settings">
+            <section class="music-page auth-page">
+                <header class="music-page-header">
+                    <p class="eyebrow">AKUN USIC</p>
+                    <h1>Akun</h1>
+                    <p>Masuk ke akun demo untuk mencoba fitur profil.</p>
+                </header>
+                <div id="auth-content" aria-live="polite"></div>
+            </section>
+        </template>
+
+        <!-- Data lirik (.lrc) tersemat -->
+        <script type="application/json" id="lyrics-data">
+            {
+                "Metallica-Master-Of-Puppets-(Lyrics).lrc": "[00:00.00]By RentAnAdviser.com\n[01:00.80]End of passion play, crumbling away\n[01:05.00]I’m your source of self-destruction\n[01:09.20]Veins that pump with fear, sucking darkest clear\n[01:13.60]Leading on your death’s construction\n[01:17.80]Taste me you will see\n[01:20.10]More is all you need\n[01:22.10]You’re dedicated to\n[01:24.30]How I’m killing you\n[01:30.40]Come crawling faster\n[01:35.20]Obey your master\n[01:39.80]Your life burns faster\n[01:44.30]Obey your master\n[01:46.90]Master\n[01:48.10]Master of puppets I’m pulling your strings\n[01:52.00]Twisting your mind and smashing your dreams\n[01:55.80]Blinded by me, you can’t see a thing\n[01:58.70]Just call my name, ‘cause I’ll hear you scream\n[02:02.00]Master\n[02:03.10]Master\n[02:04.20]Just call my name, ‘cause I’ll hear you scream\n[02:08.10]Master\n[02:09.30]Master\n[02:20.70]Needlework the way, never you betray\n[02:24.90]Life of death becoming clearer\n[02:29.30]Pain monopoly, ritual misery\n[02:33.40]Chop your breakfast on a mirror\n[02:37.70]Taste me you will see\n[02:40.00]More is all you need\n[02:41.90]You’re dedicated to\n[02:44.20]How I’m killing you\n[02:50.40]Come crawling faster\n[02:55.10]Obey your master\n[02:59.80]Your life burns faster\n[03:04.50]Obey your master\n[03:07.00]Master\n[03:08.10]Master of puppets I’m pulling your strings\n[03:12.10]Twisting your mind and smashing your dreams\n[03:16.10]Blinded by me, you can’t see a thing\n[03:18.90]Just call my name, ‘cause I’ll hear you scream\n[03:22.40]Master\n[03:23.40]Master\n[03:24.60]Just call my name, ‘cause I’ll hear you scream\n[03:28.50]Master\n[03:29.70]Master\n[03:31.10]Master, master\n[05:20.10]Master\n[05:21.20]Master\n[05:22.30]Where’s the dreams that I’ve been after?\n[05:24.80]Master, master\n[05:26.90]You promised only lies\n[05:29.20]Laughter, laughter\n[05:31.50]All I hear or see is laughter\n[05:33.90]Laughter, laughter\n[05:36.10]Laughing at my cries\n[05:41.80]Fix me\n[06:49.00]Hell is worth all that, natural habitat\n[06:53.20]Just a rhyme without a reason\n[06:57.40]Never-ending maze, drift on numbered days\n[07:01.70]Now your life is out of season\n[07:05.90]I will occupy\n[07:08.10]I will help you die\n[07:10.20]I will run through you\n[07:12.40]Now I rule you too\n[07:18.60]Come crawling faster\n[07:23.10]Obey your master\n[07:27.60]Your life burns faster\n[07:32.20]Obey your master\n[07:34.60]Master\n[07:35.70]Master of puppets I’m pulling your strings\n[07:39.80]Twisting your mind and smashing your dreams\n[07:43.70]Blinded by me, you can’t see a thing\n[07:46.50]Just call my name, ‘cause I’ll hear you scream\n[07:49.80]Master\n[07:51.00]Master\n[07:52.10]Just call my name, ‘cause I’ll hear you scream\n[07:55.90]Master\n[07:57.10]Master\n[07:59.20]By RentAnAdviser.com\n",
+                "Taylor Swift - Love Story (Taylor’s Version).lrc": "[id: ssp5jmcy]\n[ti:Taylor Swift - Love Story (Taylor’s Version)]\n[ar:Taylor Swift]\n[al:Fearless (Taylor’s Version)]\n[by:Instagram: @xd_naka]\n\n[00:00.00]Taylor Swift ~ Love Story (Taylor’s Version)\n\n[00:16.09]We were both young when I first saw you\n[00:20.09]I close my eyes and the flashback starts\n[00:23.61]I'm standin' there\n[00:26.83]On a balcony in summer air\n[00:32.33]See the lights, see the party, the ball gowns\n[00:36.42]See you make your way through the crowd\n[00:39.76]And say, \"Hello\"\n[00:43.35]Little did I know\n\n[00:48.29]That you were Romeo, you were throwin' pebbles\n[00:52.14]And my daddy said, \"Stay away from Juliet\"\n[00:55.87]And I was cryin' on the staircase\n[00:58.58]Beggin' you, \"Please don't go\"\n[01:03.12]And I said\n\n[01:04.61]Romeo, take me somewhere we can be alone\n[01:08.68]I'll be waiting, all there's left to do is run\n[01:12.68]You'll be the prince and I'll be the princess\n[01:16.73]It's a love story, baby, just say, \"Yes\"\n\n[01:24.53]So I sneak out to the garden to see you\n[01:28.73]We keep quiet, 'cause we're dead if they knew\n[01:32.14]So close your eyes\n[01:35.29]Escape this town for a little while, oh, oh\n\n[01:40.80]'Cause you were Romeo, I was a scarlet letter\n[01:44.55]And my daddy said, \"Stay away from Juliet\"\n[01:48.19]But you were everything to me\n[01:50.60]I was beggin' you, \"Please don't go\"\n[01:55.51]And I said\n\n[01:57.00]Romeo, take me somewhere we can be alone\n[02:01.07]I'll be waiting, all there's left to do is run\n[02:05.06]You'll be the prince and I'll be the princess\n[02:09.12]It's a love story, baby, just say, \"Yes\"\n[02:13.20]Romeo, save me, they're tryna tell me how to feel\n[02:17.46]This love is difficult, but it's real\n[02:21.25]Don't be afraid, we'll make it out of this mess\n[02:25.23]It's a love story, baby, just say, \"Yes\"\n[02:32.81]Oh, oh\n\n[02:44.32]But I got tired of waiting\n[02:48.50]Wonderin' if you were ever comin' around\n[02:52.34]My faith in you was fading\n[02:57.07]When I met you on the outskirts of town\n[03:00.50]And I said\n\n[03:01.54]Romeo, save me, I've been feeling so alone\n[03:05.76]I keep waiting for you, but you never come\n[03:09.43]Is this in my head? I don't know what to think\n[03:13.13]He knelt to the ground and pulled out a ring and said\n[03:17.71]\"Marry me, Juliet, you'll never have to be alone\n[03:21.76]I love you and that's all I really know\n[03:25.61]I talked to your dad, go pick out a white dress\n[03:29.80]It's a love story, baby, just say 'Yes'\"\n\n[03:36.54]Oh, oh, oh\n[03:40.30]Oh, oh, oh, oh\n[03:45.71]'Cause we were both young when I first saw you",
+                "Tulus - Jatuh Suka.lrc": "[id: f8wqzswu]\n[ar: Tulus]\n[al: Manusia]\n[ti: Jatuh Suka]\n[length: 03:55]\n\n[00:11.06]Sungguh ku tidak memiliki daya\n[00:20.28]Di depan harummu\n[00:22.25]Sungguh terkunci kata yang tertata\n[00:30.92]Di depan ragamu\n[00:34.68]\n[00:43.10]Bila kau lihatku tanpa sengaja\n[00:52.30]Beginikah surga?\n[00:54.34]Bayangkan bila kau ajakku bicara\n[01:02.49]\n[01:04.40]Ini semua bukan salahmu\n[01:09.71]Punya magis perekat yang sekuat itu\n[01:15.02]Dari lahir sudah begitu\n[01:19.75]Maafkan, aku jatuh suka\n[01:28.34]\n[01:36.41]Bila kau lihatku tanpa sengaja\n[01:45.69]Beginikah surga?\n[01:47.63]Bayangkan bila kau ajakku bicara\n[01:56.02]\n[01:57.79]Ini semua bukan salahmu\n[02:03.03]Punya magis perekat yang sekuat itu\n[02:08.43]Dari lahir sudah begitu\n[02:13.02]Maafkan\n[02:17.57]Aku jatuh suka\n[02:24.37]\n[02:29.50]Bila kau berkenan, biarkanku di sampingmu\n[02:40.13]Berkuranglah satu jiwa yang sepi\n[02:50.27]\n[02:51.01]Ini semua bukan salahmu\n[02:56.36]Punya magis perekat yang sekuat itu\n[03:01.74]Dari lahir sudah begitu\n[03:06.37]Maafkan, oh\n[03:12.36]\n[03:12.41]Ini semua bukan salahmu\n[03:17.72]Punya magis perekat yang sekuat itu\n[03:23.06]Dari lahir sudah begitu\n[03:27.75]Maafkan\n[03:32.29]Aku jatuh suka\n[03:36.75]\n[03:42.93]Aku jatuh suka\n[03:45.92]",
+                "Denny Caknan - Negoro Angin.lrc": "[id: jys4twip]\n[ar: Denny Caknan]\n[al: Negoro Angin - Single]\n[ti: Negoro Angin]\n[length: 05:12]\n\n[00:17.61]Tak tempuh sewelas ewu kilometer nyusul awakmu\n[00:27.08]Sing nate janji mulih ning aku\n[00:32.84]Sakwise ngrampungke urusanmu\n[00:44.50]Tak tekad-tekadke, masiya ora tau ngalami adhem\n[00:54.03]Mines siji, mosok ra ditemoni?\n[00:59.78]Nekadku mung pengin niliki\n[01:11.12]Kepisah benua Negara Angin\n[01:18.87]Nggayuh tresnamu rasane wis ra mungkin\n[01:26.06]Wis beda, semenjak jarak teka\n[01:32.66]Tiyang sing mbiyen tak kenal dadi wong liya\n[01:41.82]Ternyata LDR pait tenan\n[01:49.75]Mboten seindah kembang tulip ning taman\n[01:56.93]Goblogku isih sayang awakmu\n[02:03.32]Ngertia, ra sudi ngancani jaman susahmu\n[02:12.16]\n[02:27.85]Isih kebayang-bayang\n[02:32.00]Isih dadi kenangan\n[02:36.00]Bekas ambu rangkulanmu\n[02:39.81]Wangine isih ning atiku\n[02:46.63]Isih tak kangeni\n[02:50.53]Isih tak tunggoni\n[02:54.39]Isih terus tak tangisi, hu-oh\n[02:59.88](Isih tak kangeni)\n[03:03.67](Isih tak tunggoni)\n[03:07.56](Isih tak tangisi)\n[03:10.30](Kenangan sing wingi)\n[03:15.03](Isih tak kangeni) isih tak kangeni\n[03:19.04](Isih tak tunggoni) isih tak tangisi\n[03:22.96](Isih tak tangisi)\n[03:25.99]Kenangan sing wingi\n[03:31.08]Mabur dhuwur melayang-layang\n[03:37.10]Terbang di atas awan\n[03:41.19]Ingin melepas rindu, Sayang\n[03:52.37]Kepisah benua Negara Angin\n[04:00.24]Nggayuh tresnamu rasane wis ra mungkin\n[04:07.50]Wis beda, semenjak jarak teka\n[04:13.99]Tiyang sing mbiyen tak kenal dadi wong liya\n[04:23.03]Ternyata LDR pait tenan\n[04:30.90]Mboten seindah kembang tulip ning taman\n[04:38.26]Goblogku isih sayang awakmu\n[04:44.69]Ngertia, ra sudi ngancani jaman susahmu\n[04:57.38]Goblogku isih sayang awakmu\n[05:04.20]",
+                "Benny Benassi - Cinema (Skrillex Radio Edit).lrc": "[id: m746iyy9]\n[ar: Skrillex]\n[al: Cinema]\n[ti: Cinema]\n[length: 05:08]\n\n[00:14.64]I could watch you for a lifetime\n[00:17.59]You're my favorite movie\n[00:20.24]A thousand endings\n[00:23.34]You mean everything to me\n[00:26.59]I never know what's coming\n[00:30.79]Forever fascinating\n[00:33.55]Hope you don't stop running\n[00:36.14]To me 'cause I'll always be waiting\n[00:39.72]You are a cinema I could watch you forever\n[00:45.73]Action-thriller, I could watch you forever\n[00:52.66]You are a cinema, a Hollywood treasure\n[00:58.85]Love you just the way you are\n[01:03.45]A cinema, a cinema (a cinema.)\n[01:06.51]Get up, get down\n[01:07.77]Lose that sound\n[01:08.30]My DJ gonna break it down\n[01:09.19]Get up, get down\n[01:09.76]Lose that sound\n[01:11.28]Drop the bass\n[01:19.48]Stars spell out your name\n[02:16.13]Like in a science fiction drama\n[02:18.63]Romance roll in\n[02:22.07]Like a flower in the summer\n[02:25.67]You always keep me guessing\n[02:28.64]Forever my wonder\n[02:32.26]Hope you start undressing\n[02:35.31]All my dreams until the end of\n[02:38.66]You are a cinema I could watch you forever\n[02:44.38]Action-thriller, I could watch you forever\n[02:50.96]You are a cinema, a Hollywood treasure\n[02:57.75]Love you just the way you are\n[03:02.13]A cinema, a cinema (a cinema.)\n[03:05.44]Get up, get down\n[03:06.00]Lose that sound\n[03:06.78]My DJ gonna break it down\n[03:07.84]Get up, get down\n[03:08.79]Lose that sound\n[03:09.73]Drop the bass\n[04:11.78]You are a cinema I could watch you forever\n[04:17.11]Action-thriller, I could watch you forever\n[04:24.06]You are a cinema, a Hollywood treasure\n[04:30.15]Love you just the way you are\n[04:34.06]A cinema, a cinema (a cinema.)\n[05:00.12]"
+            }
+        </script>
+
+        <!-- Interceptor fetch untuk halaman & lirik lokal -->
+        <script>
+            (function () {
+                const originalFetch = window.fetch.bind(window);
+                let lyrics = null;
+
+                const getLyrics = () => {
+                    if (!lyrics) {
+                        try {
+                            lyrics = JSON.parse(
+                                document.getElementById("lyrics-data")
+                                    .textContent,
+                            );
+                        } catch (e) {
+                            lyrics = {};
+                        }
+                    }
+                    return lyrics;
+                };
+
+                const textResponse = (body, type, status) =>
+                    Promise.resolve(
+                        new Response(body, {
+                            status: status || 200,
+                            headers: { "Content-Type": type },
+                        }),
+                    );
+
+                window.fetch = function (input, init) {
+                    const url =
+                        typeof input === "string" ? input : input && input.url;
+                    if (url) {
+                        const page = url.match(
+                            /^pages\/([\w-]+)\.html(?:\?.*)?$/,
+                        );
+                        if (page) {
+                            const tpl = document.getElementById(
+                                "page-" + page[1],
+                            );
+                            return tpl
+                                ? textResponse(tpl.innerHTML, "text/html")
+                                : textResponse("", "text/html", 404);
+                        }
+
+                        const lrc = url.match(/assets\/lyrics\/([^?#]+\.lrc)/i);
+                        if (lrc) {
+                            let name = lrc[1];
+                            try {
+                                name = decodeURIComponent(name);
+                            } catch (e) {}
+                            const text = getLyrics()[name];
+                            if (text !== undefined) {
+                                return textResponse(text, "text/plain");
+                            }
+                        }
+                    }
+                    return originalFetch(input, init);
+                };
+            })();
+        </script>
+
+        <!-- Sorotan menu langsung pindah saat diklik -->
+        <script>
+            document.addEventListener(
+                "click",
+                function (e) {
+                    const link = e.target.closest(".main-nav .nav-link");
+                    if (!link) return;
+                    document
+                        .querySelectorAll(".main-nav .nav-link")
+                        .forEach(function (n) {
+                            n.classList.toggle("active", n === link);
+                        });
+                },
+                true,
+            );
+        </script>
 
         <script src="js/app.js"></script>
     </body>
