@@ -835,6 +835,40 @@
             </section>
         </template>
 
+        <!-- Interceptor fetch untuk halaman dari <template> (lirik diambil dari assets/lyrics/) -->
+        <script>
+            (function () {
+                const originalFetch = window.fetch.bind(window);
+
+                const textResponse = (body, type, status) =>
+                    Promise.resolve(
+                        new Response(body, {
+                            status: status || 200,
+                            headers: { "Content-Type": type },
+                        }),
+                    );
+
+                window.fetch = function (input, init) {
+                    const url =
+                        typeof input === "string" ? input : input && input.url;
+                    if (url) {
+                        const page = url.match(
+                            /^pages\/([\w-]+)\.html(?:\?.*)?$/,
+                        );
+                        if (page) {
+                            const tpl = document.getElementById(
+                                "page-" + page[1],
+                            );
+                            return tpl
+                                ? textResponse(tpl.innerHTML, "text/html")
+                                : textResponse("", "text/html", 404);
+                        }
+                    }
+                    return originalFetch(input, init);
+                };
+            })();
+        </script>
+
         <!-- Sorotan menu langsung pindah saat diklik -->
         <script>
             document.addEventListener(
