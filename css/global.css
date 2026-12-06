@@ -349,6 +349,34 @@ img[src*="assets/images/placeholders/"] {
     font-size: 0.85rem;
 }
 
+.top-search-box input[type="search"]::-webkit-search-cancel-button {
+    display: none;
+}
+
+.top-search-clear {
+    display: grid;
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    place-items: center;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.top-search-clear:hover,
+.top-search-clear:focus-visible {
+    color: var(--text-main);
+    background: var(--bg-elevated);
+}
+
+.top-search-clear[hidden] {
+    display: none;
+}
+
 .user-profile-pill {
     background-color: var(--bg-card);
     border: 1px solid var(--border-subtle);
@@ -950,6 +978,15 @@ img[src*="assets/images/placeholders/"] {
 
     .app-layout.is-playing .np-close-btn {
         display: flex;
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: 5;
+    }
+
+    .app-layout.is-playing .now-playing-panel {
+        position: relative;
+        padding-top: 46px;
     }
 
     /* Mini player muncul di atas bottom nav saat di-minimize */

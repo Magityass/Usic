@@ -24,8 +24,16 @@ document.addEventListener("DOMContentLoaded", () => {
   const themeToggleBtn = document.getElementById("theme-toggle");
   const playerAudioStatus = document.getElementById("player-audio-status");
   const globalSearchInput = document.getElementById("global-search-input");
+  const globalSearchClear = document.getElementById("global-search-clear");
   const audioPlayer = new Audio();
   audioPlayer.preload = "metadata";
+  const syncSearchClearButton = () => {
+    if (globalSearchClear) {
+      globalSearchClear.hidden = !globalSearchInput?.value;
+    }
+  };
+  globalSearchInput?.addEventListener("input", syncSearchClearButton);
+  syncSearchClearButton();
 
   const THEME_KEY = "usic_theme";
   const LIBRARY_KEY = "usic_named_libraries";
@@ -2573,6 +2581,18 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
+    if (e.target.closest("#global-search-clear")) {
+      if (globalSearchInput) {
+        globalSearchInput.value = "";
+        globalSearchInput.focus();
+      }
+      activeSearchQuery = "";
+      activeSearchMood = null;
+      syncSearchClearButton();
+      if (currentPage === "search") renderSearchPage();
+      return;
+    }
+
     if (e.target.closest("[data-clear-search-mood]")) {
       activeSearchMood = null;
       renderSearchPage();
@@ -3280,6 +3300,7 @@ document.addEventListener("DOMContentLoaded", () => {
       e.preventDefault();
       activeSearchQuery = globalSearchInput?.value.trim() || "";
       activeSearchMood = null;
+      syncSearchClearButton();
       loadPage("search");
       return;
     }
