@@ -24,7 +24,7 @@
         <style>
             @media (min-width: 821px) {
                 .main-nav a {
-                    border: 1px solid transparent;
+                    border: 1px solid transparent; /* biar teks tidak "loncat" 1px saat jadi aktif */
                     transition:
                         background-color 0.25s ease,
                         border-color 0.25s ease,
@@ -57,6 +57,17 @@
                     opacity: 1;
                     transform: translateY(-50%) scaleY(1);
                 }
+            }
+            .category-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+                gap: 24px 18px;
+                padding: 8px 0 24px;
+            }
+            .category-grid .trending-card {
+                flex: none;
+                width: auto;
+                min-width: 0;
             }
             #main-content > * {
                 animation: page-in 0.24s ease both;
@@ -164,7 +175,6 @@
                     </div>
                     <ul class="library-list" id="user-library-list"></ul>
                 </div>
-
                 <a
                     href="#"
                     class="user-profile-pill nav-link"
@@ -359,9 +369,9 @@
                         id="player-library-picker"
                         hidden
                     >
-                        <label for="player-library-select">
-                            Tambahkan lagu ke Library
-                        </label>
+                        <label for="player-library-select"
+                            >Tambahkan lagu ke Library</label
+                        >
                         <div class="player-library-picker-controls">
                             <select id="player-library-select">
                                 <option value="">Pilih Library</option>
@@ -397,13 +407,11 @@
                         </div>
                         <span id="np-duration">3:37</span>
                     </div>
-
                     <p
                         id="player-audio-status"
                         role="status"
                         aria-live="polite"
                     ></p>
-
                     <section
                         class="player-now-playing-panel"
                         aria-labelledby="player-now-playing-heading"
@@ -435,7 +443,6 @@
                         <p id="mini-artist">LSD (Sia, Diplo, Labrinth)</p>
                     </div>
                 </button>
-
                 <div class="mini-controls">
                     <button
                         class="mini-ctrl-btn"
@@ -459,7 +466,6 @@
                         <i class="fa-solid fa-forward-step"></i>
                     </button>
                 </div>
-
                 <button
                     class="mini-restore-btn"
                     id="mini-player-restore"
@@ -469,7 +475,6 @@
                 >
                     <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
                 </button>
-
                 <div
                     class="mini-progress-bg"
                     id="mini-bar-bg"
@@ -489,28 +494,24 @@
             </div>
         </div>
 
-        <!-- Template halaman (menggantikan pages/*.html) -->
-        <template id="page-album">
-            <section class="music-page">
+        <!-- Halaman (dulunya pages/*.html), digabung ke sini -->
+        <template id="page-album"
+            ><section class="music-page">
                 <header class="music-page-header">
                     <p class="eyebrow">JELAJAHI MUSIK</p>
                     <h1>Album</h1>
                     <p>Pilih album untuk melihat daftar lagu.</p>
                 </header>
-                <div id="album-content"></div>
-            </section>
-        </template>
-
-        <template id="page-artist">
-            <section class="music-page">
+                <div id="album-content"></div></section
+        ></template>
+        <template id="page-artist"
+            ><section class="music-page">
                 <header class="music-page-header">
                     <h1>Artists</h1>
                     <p>Temukan artis dan jelajahi album mereka.</p>
                 </header>
-                <div id="artist-content"></div>
-            </section>
-        </template>
-
+                <div id="artist-content"></div></section
+        ></template>
         <template id="page-category">
             <section class="music-page category-page">
                 <header class="music-page-header">
@@ -521,11 +522,9 @@
                 <div id="category-content" aria-live="polite"></div>
             </section>
         </template>
-
         <template id="page-discography"></template>
-
-        <template id="page-home">
-            <div class="home-view">
+        <template id="page-home"
+            ><div class="home-view">
                 <!-- Hero banner -->
                 <section class="home-section">
                     <div class="hero-banner">
@@ -576,7 +575,7 @@
                             <a
                                 href="#"
                                 class="see-all nav-link"
-                                data-target="library"
+                                data-target="jump-back"
                                 >See all</a
                             >
                         </div>
@@ -796,20 +795,27 @@
                 </section>
             </div>
         </template>
-
-        <template id="page-library">
-            <section class="music-page library-page">
-                <header class="library-page-header">
-                    <h1>Library</h1>
+        <template id="page-jump-back">
+            <section class="music-page jump-back-page">
+                <header class="music-page-header">
+                    <p class="eyebrow">RIWAYAT PEMUTARAN</p>
+                    <h1>Jump Back In</h1>
+                    <p>Lagu yang baru kamu putar.</p>
                 </header>
-                <div id="library-content"></div>
+                <div id="jump-back-all" aria-live="polite"></div>
             </section>
         </template>
 
+        <template id="page-library"
+            ><section class="music-page library-page">
+                <header class="library-page-header">
+                    <h1>Library</h1>
+                </header>
+                <div id="library-content"></div></section
+        ></template>
         <template id="page-liked-songs"></template>
-
-        <template id="page-lyrics">
-            <section class="music-page lyrics-page">
+        <template id="page-lyrics"
+            ><section class="music-page lyrics-page">
                 <header class="music-page-header">
                     <p class="eyebrow">SEDANG DIPUTAR</p>
                     <h1>Lirik</h1>
@@ -824,13 +830,11 @@
                 ></div>
             </section>
         </template>
-
         <template id="page-playlist"></template>
         <template id="page-podcast-detail"></template>
         <template id="page-podcasts"></template>
-
-        <template id="page-queue">
-            <section class="music-page">
+        <template id="page-queue"
+            ><section class="music-page">
                 <header class="music-page-header">
                     <p class="eyebrow">PEMUTAR</p>
                     <h1>Queue</h1>
@@ -839,80 +843,24 @@
                         berikutnya.
                     </p>
                 </header>
-                <div id="queue-content"></div>
-            </section>
-        </template>
-
-        <template id="page-search">
-            <section class="music-page search-page">
+                <div id="queue-content"></div></section
+        ></template>
+        <template id="page-search"
+            ><section class="music-page search-page">
                 <header class="music-page-header">
                     <h1>Search</h1>
                 </header>
-                <div id="search-content" aria-live="polite"></div>
-            </section>
-        </template>
-
-        <template id="page-settings">
-            <section class="music-page auth-page">
+                <div id="search-content" aria-live="polite"></div></section
+        ></template>
+        <template id="page-settings"
+            ><section class="music-page auth-page">
                 <header class="music-page-header">
                     <p class="eyebrow">AKUN USIC</p>
                     <h1>Akun</h1>
                     <p>Masuk ke akun demo untuk mencoba fitur profil.</p>
                 </header>
-                <div id="auth-content" aria-live="polite"></div>
-            </section>
-        </template>
-
-        <!-- Interceptor fetch untuk halaman dari <template> (lirik diambil dari assets/lyrics/) -->
-        <script>
-            (function () {
-                const originalFetch = window.fetch.bind(window);
-
-                const textResponse = (body, type, status) =>
-                    Promise.resolve(
-                        new Response(body, {
-                            status: status || 200,
-                            headers: { "Content-Type": type },
-                        }),
-                    );
-
-                window.fetch = function (input, init) {
-                    const url =
-                        typeof input === "string" ? input : input && input.url;
-                    if (url) {
-                        const page = url.match(
-                            /^pages\/([\w-]+)\.html(?:\?.*)?$/,
-                        );
-                        if (page) {
-                            const tpl = document.getElementById(
-                                "page-" + page[1],
-                            );
-                            return tpl
-                                ? textResponse(tpl.innerHTML, "text/html")
-                                : textResponse("", "text/html", 404);
-                        }
-                    }
-                    return originalFetch(input, init);
-                };
-            })();
-        </script>
-
-        <!-- Sorotan menu langsung pindah saat diklik -->
-        <script>
-            document.addEventListener(
-                "click",
-                function (e) {
-                    const link = e.target.closest(".main-nav .nav-link");
-                    if (!link) return;
-                    document
-                        .querySelectorAll(".main-nav .nav-link")
-                        .forEach(function (n) {
-                            n.classList.toggle("active", n === link);
-                        });
-                },
-                true,
-            );
-        </script>
+                <div id="auth-content" aria-live="polite"></div></section
+        ></template>
 
         <script src="js/app.js"></script>
     </body>

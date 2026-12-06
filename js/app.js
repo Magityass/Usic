@@ -25,7 +25,9 @@ document.addEventListener("DOMContentLoaded", () => {
   const playerAudioStatus = document.getElementById("player-audio-status");
   const globalSearchInput = document.getElementById("global-search-input");
   const globalSearchClear = document.getElementById("global-search-clear");
-  const globalSearchDropdown = document.getElementById("global-search-dropdown");
+  const globalSearchDropdown = document.getElementById(
+    "global-search-dropdown",
+  );
   const audioPlayer = new Audio();
   audioPlayer.preload = "metadata";
   const syncSearchClearButton = () => {
@@ -37,7 +39,9 @@ document.addEventListener("DOMContentLoaded", () => {
     syncSearchClearButton();
     renderGlobalSearchPreview();
   });
-  globalSearchInput?.addEventListener("focus", () => renderGlobalSearchPreview());
+  globalSearchInput?.addEventListener("focus", () =>
+    renderGlobalSearchPreview(),
+  );
   globalSearchInput?.addEventListener("blur", (event) => {
     if (!globalSearchDropdown?.contains(event.relatedTarget)) {
       closeGlobalSearchPreview();
@@ -123,9 +127,17 @@ document.addEventListener("DOMContentLoaded", () => {
           year: 2024,
           songs: [
             { id: "langit-sore", title: "Langit Sore", duration: "3:42" },
-            { id: "pulang-perlahan", title: "Pulang Perlahan", duration: "4:05" },
+            {
+              id: "pulang-perlahan",
+              title: "Pulang Perlahan",
+              duration: "4:05",
+            },
             { id: "satu-kota", title: "Satu Kota", duration: "3:28" },
-            { id: "bintang-di-atap", title: "Bintang di Atap", duration: "3:56" },
+            {
+              id: "bintang-di-atap",
+              title: "Bintang di Atap",
+              duration: "3:56",
+            },
           ],
         },
         {
@@ -138,7 +150,11 @@ document.addEventListener("DOMContentLoaded", () => {
           songs: [
             { id: "kabar-pagi", title: "Kabar Pagi", duration: "3:41" },
             { id: "jendela-kota", title: "Jendela Kota", duration: "3:52" },
-            { id: "jarak-yang-dekat", title: "Jarak yang Dekat", duration: "4:03" },
+            {
+              id: "jarak-yang-dekat",
+              title: "Jarak yang Dekat",
+              duration: "4:03",
+            },
             { id: "langit-baru", title: "Langit Baru", duration: "3:35" },
           ],
         },
@@ -368,8 +384,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 "assets/lyrics/Metallica-Master-Of-Puppets-(Lyrics).lrc",
             },
             { id: "battery", title: "Battery", duration: "5:12" },
-            { id: "sanitarium", title: "Welcome Home (Sanitarium)", duration: "6:27" },
-            { id: "disposable-heroes", title: "Disposable Heroes", duration: "8:16" },
+            {
+              id: "sanitarium",
+              title: "Welcome Home (Sanitarium)",
+              duration: "6:27",
+            },
+            {
+              id: "disposable-heroes",
+              title: "Disposable Heroes",
+              duration: "8:16",
+            },
           ],
         },
         {
@@ -380,9 +404,21 @@ document.addEventListener("DOMContentLoaded", () => {
           coverClass: "cover-violet",
           year: 1984,
           songs: [
-            { id: "fight-fire-with-fire", title: "Fight Fire with Fire", duration: "4:45" },
-            { id: "ride-the-lightning-title", title: "Ride the Lightning", duration: "6:37" },
-            { id: "for-whom-the-bell-tolls", title: "For Whom the Bell Tolls", duration: "5:10" },
+            {
+              id: "fight-fire-with-fire",
+              title: "Fight Fire with Fire",
+              duration: "4:45",
+            },
+            {
+              id: "ride-the-lightning-title",
+              title: "Ride the Lightning",
+              duration: "6:37",
+            },
+            {
+              id: "for-whom-the-bell-tolls",
+              title: "For Whom the Bell Tolls",
+              duration: "5:10",
+            },
             { id: "fade-to-black", title: "Fade to Black", duration: "6:57" },
           ],
         },
@@ -413,8 +449,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 "assets/lyrics/Benny Benassi - Cinema (Skrillex Radio Edit).lrc",
             },
             { id: "satisfaction", title: "Satisfaction", duration: "4:45" },
-            { id: "no-matter-what-you-do", title: "No Matter What You Do", duration: "3:27" },
-            { id: "every-single-day", title: "Every Single Day", duration: "3:31" },
+            {
+              id: "no-matter-what-you-do",
+              title: "No Matter What You Do",
+              duration: "3:27",
+            },
+            {
+              id: "every-single-day",
+              title: "Every Single Day",
+              duration: "3:31",
+            },
           ],
         },
         {
@@ -426,7 +470,11 @@ document.addEventListener("DOMContentLoaded", () => {
           year: 2003,
           songs: [
             { id: "able-to-love", title: "Able to Love", duration: "3:44" },
-            { id: "love-is-gonna-save-us", title: "Love Is Gonna Save Us", duration: "3:33" },
+            {
+              id: "love-is-gonna-save-us",
+              title: "Love Is Gonna Save Us",
+              duration: "3:33",
+            },
             { id: "i-love-my-sex", title: "I Love My Sex", duration: "3:30" },
             { id: "inside-of-me", title: "Inside of Me", duration: "3:58" },
           ],
@@ -473,7 +521,8 @@ document.addEventListener("DOMContentLoaded", () => {
       album: album.title,
       year: album.year,
       cover: album.cover,
-      artwork: track.artwork || album.coverUrl || getArtistArtwork(album.artistId),
+      artwork:
+        track.artwork || album.coverUrl || getArtistArtwork(album.artistId),
     })),
   );
   const searchMoods = [
@@ -532,10 +581,10 @@ document.addEventListener("DOMContentLoaded", () => {
     ) {
       throw new Error("Data riwayat pencarian tidak valid.");
     }
-    return history.map((query) => query.trim()).filter(Boolean).slice(
-      0,
-      SEARCH_HISTORY_LIMIT,
-    );
+    return history
+      .map((query) => query.trim())
+      .filter(Boolean)
+      .slice(0, SEARCH_HISTORY_LIMIT);
   };
   const saveSearchHistory = (query) => {
     const normalizedQuery = query.trim();
@@ -543,11 +592,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const history = readSearchHistory().filter(
-        (item) => item.toLocaleLowerCase() !== normalizedQuery.toLocaleLowerCase(),
+        (item) =>
+          item.toLocaleLowerCase() !== normalizedQuery.toLocaleLowerCase(),
       );
       localStorage.setItem(
         SEARCH_HISTORY_KEY,
-        JSON.stringify([normalizedQuery, ...history].slice(0, SEARCH_HISTORY_LIMIT)),
+        JSON.stringify(
+          [normalizedQuery, ...history].slice(0, SEARCH_HISTORY_LIMIT),
+        ),
       );
       searchHistoryError = "";
     } catch (error) {
@@ -609,7 +661,11 @@ document.addEventListener("DOMContentLoaded", () => {
           icon: "fa-compact-disc",
           query: album.title,
         }));
-      const matches = [...matchingTracks, ...matchingArtists, ...matchingAlbums];
+      const matches = [
+        ...matchingTracks,
+        ...matchingArtists,
+        ...matchingAlbums,
+      ];
       previewContent = matches.length
         ? matches
             .map(
@@ -670,7 +726,8 @@ document.addEventListener("DOMContentLoaded", () => {
       album: album.title,
       year: album.year,
       cover: album.cover,
-      artwork: track.artwork || album.coverUrl || getArtistArtwork(album.artistId),
+      artwork:
+        track.artwork || album.coverUrl || getArtistArtwork(album.artistId),
     }));
   const shuffleTracks = (tracks) => {
     const shuffledTracks = [...tracks];
@@ -760,9 +817,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!Array.isArray(parsedTracks)) {
       throw new Error("Data riwayat pemutaran tidak valid.");
     }
-    return parsedTracks
-      .map(normalizeQueueSong)
-      .slice(0, RECENT_TRACKS_LIMIT);
+    return parsedTracks.map(normalizeQueueSong).slice(0, RECENT_TRACKS_LIMIT);
   };
 
   const rememberTrack = (track) => {
@@ -777,6 +832,7 @@ document.addEventListener("DOMContentLoaded", () => {
     );
     jumpBackPage = 0;
     renderJumpBackIn();
+    renderJumpBackAllPage();
   };
 
   const readQueueState = () => {
@@ -1004,6 +1060,18 @@ document.addEventListener("DOMContentLoaded", () => {
     `;
   };
 
+  const renderJumpCard = (track) => `
+    <button class="jump-card" type="button" data-play-recent="${escapeHTML(track.id)}">
+      <span class="jump-thumb">
+        <img src="${escapeHTML(getTrackArtwork(track))}" data-fallback="${escapeHTML(getTrackArtistArtwork(track))}" alt="" loading="lazy">
+      </span>
+      <span class="jump-info">
+        <h4>${escapeHTML(track.title)}</h4>
+        <p>${escapeHTML(track.artist)}</p>
+      </span>
+    </button>
+  `;
+
   const renderJumpBackIn = () => {
     const recentContent = document.getElementById("jump-back-grid");
     if (!recentContent) return;
@@ -1016,10 +1084,7 @@ document.addEventListener("DOMContentLoaded", () => {
     try {
       const tracks = readRecentlyPlayed();
       const pageSize = getJumpBackPageSize();
-      jumpBackPageCount = Math.max(
-        1,
-        Math.ceil(tracks.length / pageSize),
-      );
+      jumpBackPageCount = Math.max(1, Math.ceil(tracks.length / pageSize));
       jumpBackPage = Math.min(jumpBackPage, jumpBackPageCount - 1);
       if (controls) controls.hidden = jumpBackPageCount <= 1;
       if (previousButton) previousButton.disabled = jumpBackPage === 0;
@@ -1036,21 +1101,7 @@ document.addEventListener("DOMContentLoaded", () => {
       );
       recentContent.innerHTML = tracks.length
         ? `<div class="jump-grid">
-            ${visibleTracks
-            .map(
-              (track) => `
-                <button class="jump-card" type="button" data-play-recent="${escapeHTML(track.id)}">
-                  <span class="jump-thumb">
-                    <img src="${escapeHTML(getTrackArtwork(track))}" data-fallback="${escapeHTML(getTrackArtistArtwork(track))}" alt="" loading="lazy">
-                  </span>
-                  <span class="jump-info">
-                    <h4>${escapeHTML(track.title)}</h4>
-                    <p>${escapeHTML(track.artist)}</p>
-                  </span>
-                </button>
-              `,
-            )
-            .join("")}
+            ${visibleTracks.map(renderJumpCard).join("")}
           </div>`
         : '<p class="empty-library jump-empty">Lagu yang kamu putar akan muncul di sini.</p>';
     } catch (error) {
@@ -1228,10 +1279,16 @@ document.addEventListener("DOMContentLoaded", () => {
         .includes(normalizedQuery),
     );
     const matchingAlbums = albums.filter((album) =>
-      [album.title, album.artist].join(" ").toLocaleLowerCase().includes(normalizedQuery),
+      [album.title, album.artist]
+        .join(" ")
+        .toLocaleLowerCase()
+        .includes(normalizedQuery),
     );
     const matchingArtists = artists.filter((artist) =>
-      [artist.name, artist.genre].join(" ").toLocaleLowerCase().includes(normalizedQuery),
+      [artist.name, artist.genre]
+        .join(" ")
+        .toLocaleLowerCase()
+        .includes(normalizedQuery),
     );
     const resultCount =
       matchingTracks.length + matchingAlbums.length + matchingArtists.length;
@@ -1849,7 +1906,9 @@ document.addEventListener("DOMContentLoaded", () => {
       : null;
     if (catalogTrack) return catalogTrack;
     return {
-      id: card.dataset.trackId || `${artist.toLowerCase()}::${title.toLowerCase()}`,
+      id:
+        card.dataset.trackId ||
+        `${artist.toLowerCase()}::${title.toLowerCase()}`,
       title,
       artist,
       duration: card.querySelector(".duration")?.textContent.trim() || "3:30",
@@ -1882,7 +1941,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const likedLibrary = libraries.find(
         (library) => library.id === "liked-songs",
       );
-      if (!likedLibrary) throw new Error("Library Liked Songs tidak ditemukan.");
+      if (!likedLibrary)
+        throw new Error("Library Liked Songs tidak ditemukan.");
 
       const normalizedTrack = normalizeQueueSong(track);
       const likedIndex = likedLibrary.tracks.findIndex(
@@ -1914,7 +1974,10 @@ document.addEventListener("DOMContentLoaded", () => {
         renderLibraryPage("Lagu dihapus dari Liked Songs.");
       }
     } catch (error) {
-      setPlayerLibraryStatus(`Gagal memperbarui Liked Songs: ${error.message}`, true);
+      setPlayerLibraryStatus(
+        `Gagal memperbarui Liked Songs: ${error.message}`,
+        true,
+      );
     }
   };
 
@@ -1945,7 +2008,10 @@ document.addEventListener("DOMContentLoaded", () => {
       );
       return new Set(likedLibrary?.tracks.map((track) => track.id) || []);
     } catch (error) {
-      setPlayerLibraryStatus(`Gagal membaca Liked Songs: ${error.message}`, true);
+      setPlayerLibraryStatus(
+        `Gagal membaca Liked Songs: ${error.message}`,
+        true,
+      );
       return new Set();
     }
   };
@@ -1992,10 +2058,9 @@ document.addEventListener("DOMContentLoaded", () => {
       menu.classList.remove("opens-right");
       menu.closest(".trending-card")?.classList.remove("is-menu-open");
       menu.querySelector(".track-menu-popover").hidden = true;
-      menu.querySelector("[data-track-menu-toggle]").setAttribute(
-        "aria-expanded",
-        "false",
-      );
+      menu
+        .querySelector("[data-track-menu-toggle]")
+        .setAttribute("aria-expanded", "false");
       const libraryPicker = menu.querySelector("[data-track-library-picker]");
       if (libraryPicker) libraryPicker.hidden = true;
       menu
@@ -2074,10 +2139,7 @@ document.addEventListener("DOMContentLoaded", () => {
     isLiked = liked;
     if (!npLikeBtn) return;
     npLikeBtn.classList.toggle("liked", isLiked);
-    npLikeBtn.setAttribute(
-      "aria-pressed",
-      isLiked ? "true" : "false",
-    );
+    npLikeBtn.setAttribute("aria-pressed", isLiked ? "true" : "false");
     npLikeBtn.innerHTML = isLiked
       ? `<i class="fa-solid fa-heart"></i>`
       : `<i class="fa-regular fa-heart"></i>`;
@@ -2100,7 +2162,10 @@ document.addEventListener("DOMContentLoaded", () => {
         ),
       );
     } catch (error) {
-      setPlayerLibraryStatus(`Gagal membaca Liked Songs: ${error.message}`, true);
+      setPlayerLibraryStatus(
+        `Gagal membaca Liked Songs: ${error.message}`,
+        true,
+      );
     }
   };
 
@@ -2110,9 +2175,20 @@ document.addEventListener("DOMContentLoaded", () => {
     toggleTrackLike(currentTrack);
   };
 
+  let playerLibraryCloseTimer = null;
+  const closePlayerLibraryPicker = () => {
+    clearTimeout(playerLibraryCloseTimer);
+    if (!playerLibraryPicker) return;
+    playerLibraryPicker.hidden = true;
+    npAddToLibraryBtn?.setAttribute("aria-expanded", "false");
+    if (playerLibrarySelect) playerLibrarySelect.value = "";
+    setPlayerLibraryStatus();
+  };
+
   // Isi pilihan koleksi pada pemutar lagu.
   const openPlayerLibraryPicker = () => {
     if (!playerLibraryPicker || !playerLibrarySelect) return;
+    clearTimeout(playerLibraryCloseTimer);
     playerLibraryPicker.hidden = false;
     npAddToLibraryBtn?.setAttribute("aria-expanded", "true");
 
@@ -2164,6 +2240,9 @@ document.addEventListener("DOMContentLoaded", () => {
       renderSidebarLibraries();
       if (library.id === "liked-songs") syncCurrentTrackLike();
       setPlayerLibraryStatus(`Lagu ditambahkan ke "${library.name}".`);
+      // Tampilkan konfirmasi sebentar, lalu tutup kotaknya
+      clearTimeout(playerLibraryCloseTimer);
+      playerLibraryCloseTimer = setTimeout(closePlayerLibraryPicker, 700);
     } catch (error) {
       setPlayerLibraryStatus(`Gagal menambahkan lagu: ${error.message}`, true);
     }
@@ -2230,11 +2309,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const lyricLines = lyricsContent.querySelectorAll(".lyric-line");
     lyricLines.forEach((line, index) => {
       line.classList.toggle("is-active", index === nextIndex);
-      if (index === nextIndex) {
-        line.setAttribute("aria-current", "true");
-      } else {
-        line.removeAttribute("aria-current");
-      }
     });
 
     if (nextIndex !== activeLyricIndex && nextIndex !== -1) {
@@ -2268,32 +2342,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!currentTrack) {
       trackInfo.textContent = "Pilih lagu dari Album untuk melihat liriknya.";
-      const lyricsArtwork = document.getElementById("lyrics-artwork");
-      if (lyricsArtwork) {
-        lyricsArtwork.src = "assets/images/placeholders/song.svg";
-        lyricsArtwork.alt = "";
-      }
       lyricsContent.innerHTML =
         '<p class="lyrics-message">Belum ada lagu yang diputar.</p>';
       return;
     }
 
     trackInfo.textContent = `${currentTrack.title} · ${currentTrack.artist}`;
-    const lyricsArtwork = document.getElementById("lyrics-artwork");
-    if (lyricsArtwork) {
-      const artworkUrl = getTrackArtwork(currentTrack);
-      lyricsArtwork.src = artworkUrl;
-      lyricsArtwork.alt = `Cover ${currentTrack.title}`;
-      lyricsArtwork.dataset.fallback = artworkUrl;
-    }
     if (!currentTrack.lyricsUrl) {
       lyricsContent.innerHTML =
         '<p class="lyrics-message">File lirik .lrc belum ditambahkan untuk lagu ini.</p>';
       return;
     }
 
-    lyricsContent.innerHTML =
-      '<p class="lyrics-message">Memuat lirik...</p>';
+    lyricsContent.innerHTML = '<p class="lyrics-message">Memuat lirik...</p>';
     try {
       const response = await fetch(currentTrack.lyricsUrl);
       if (!response.ok) {
@@ -2306,24 +2367,10 @@ document.addEventListener("DOMContentLoaded", () => {
       lyricsContent.innerHTML = entries.length
         ? entries
             .map(
-              (entry) =>
-                `<p class="lyric-line" data-time="${entry.time}" role="button" tabindex="0">${escapeHTML(entry.text)}</p>`,
+              (entry) => `<p class="lyric-line">${escapeHTML(entry.text)}</p>`,
             )
             .join("")
         : '<p class="lyrics-message">File .lrc tidak berisi baris lirik bertimestamp.</p>';
-      lyricsContent.querySelectorAll(".lyric-line").forEach((line) => {
-        const seekToLine = () => {
-          elapsedSeconds = Number(line.dataset.time) || 0;
-          updateProgressUI();
-        };
-        line.addEventListener("click", seekToLine);
-        line.addEventListener("keydown", (event) => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            seekToLine();
-          }
-        });
-      });
       updateActiveLyric(elapsedSeconds);
     } catch (error) {
       if (requestId !== lyricsRequestId) return;
@@ -2457,13 +2504,55 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 1000);
   };
 
-  // Ambil potongan HTML dari folder pages/ lalu tampilkan di #main-content
+  // Pasang menu "..." dan gambar cadangan pada kartu lagu di halaman aktif
+  const decorateTrackCards = () => {
+    getTrackElements().forEach((card) => {
+      if (card.querySelector(".track-menu")) return;
+      card.insertAdjacentHTML("beforeend", renderTrackMenu());
+      const artwork = card.querySelector(".trending-artwork");
+      if (artwork) {
+        artwork.dataset.fallback = getTrackArtistArtwork(parseTrackCard(card));
+      }
+    });
+  };
+
+  // Halaman "All Songs": semua kartu Trending Songs dalam bentuk grid
+  const renderCategoryPage = () => {
+    const categoryContent = document.getElementById("category-content");
+    const homeTemplate = document.getElementById("page-home");
+    if (!categoryContent || !homeTemplate) return;
+
+    const grid = document.createElement("div");
+    grid.className = "category-grid";
+    homeTemplate.content.querySelectorAll(".trending-card").forEach((card) => {
+      grid.appendChild(card.cloneNode(true));
+    });
+    categoryContent.replaceChildren(grid);
+    decorateTrackCards();
+  };
+
+  // Halaman "Jump Back In": seluruh riwayat lagu yang baru diputar
+  const renderJumpBackAllPage = () => {
+    const allContent = document.getElementById("jump-back-all");
+    if (!allContent) return;
+
+    try {
+      const tracks = readRecentlyPlayed();
+      allContent.innerHTML = tracks.length
+        ? `<div class="jump-grid">${tracks.map(renderJumpCard).join("")}</div>`
+        : '<p class="empty-library jump-empty">Lagu yang kamu putar akan muncul di sini.</p>';
+    } catch (error) {
+      allContent.innerHTML = `<p class="empty-library jump-empty is-error">${escapeHTML(error.message)}</p>`;
+    }
+  };
+
+  // Ambil isi halaman dari <template id="page-..."> di index.html lalu tampilkan di #main-content
   const loadPage = async (pageName) => {
     try {
-      const response = await fetch(`pages/${pageName}.html`);
-      if (!response.ok) throw new Error(`Halaman ${pageName} belum dibuat`);
+      const template = document.getElementById(`page-${pageName}`);
+      if (!template) throw new Error(`Halaman ${pageName} belum dibuat`);
 
-      const htmlText = await response.text();
+      const htmlText = template.innerHTML;
       if (pageName === "lyrics" && currentPage !== "lyrics") {
         pageBeforeLyrics = currentPage;
       }
@@ -2476,15 +2565,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (homeGreeting) {
           homeGreeting.textContent = `Hello, ${demoUser || "User"}!`;
         }
-        getTrackElements().forEach((card) => {
-          card.insertAdjacentHTML("beforeend", renderTrackMenu());
-          const artwork = card.querySelector(".trending-artwork");
-          if (artwork) {
-            artwork.dataset.fallback = getTrackArtistArtwork(
-              parseTrackCard(card),
-            );
-          }
-        });
+        decorateTrackCards();
         renderJumpBackIn();
         renderTrendingArtists();
       }
@@ -2511,6 +2592,8 @@ document.addEventListener("DOMContentLoaded", () => {
       if (pageName === "lyrics") renderLyricsPage();
       if (pageName === "search") renderSearchPage(activeSearchQuery);
       if (pageName === "settings") renderDemoAuthPage();
+      if (pageName === "category") renderCategoryPage();
+      if (pageName === "jump-back") renderJumpBackAllPage();
     } catch (error) {
       mainContent.innerHTML = `<div style="padding: 2rem; color: var(--text-main);"><h3>Error: ${error.message}</h3></div>`;
     }
@@ -2521,7 +2604,9 @@ document.addEventListener("DOMContentLoaded", () => {
     currentTrackIndex = index;
     currentTrack = {
       ...track,
-      id: track.id || `${track.artist.toLowerCase()}::${track.title.toLowerCase()}`,
+      id:
+        track.id ||
+        `${track.artist.toLowerCase()}::${track.title.toLowerCase()}`,
       duration: track.duration || "3:30",
       cover: track.cover || "cover-violet",
     };
@@ -2696,9 +2781,7 @@ document.addEventListener("DOMContentLoaded", () => {
   };
 
   const playFromQueue = (songId) => {
-    const songIndex = queueState.upNext.findIndex(
-      (song) => song.id === songId,
-    );
+    const songIndex = queueState.upNext.findIndex((song) => song.id === songId);
     if (songIndex === -1) return false;
 
     const song = queueState.upNext[songIndex];
@@ -2740,19 +2823,22 @@ document.addEventListener("DOMContentLoaded", () => {
     const nextIndex =
       currentTrackIndex === -1
         ? 0
-        : (currentTrackIndex + step + currentQueue.length) % currentQueue.length;
+        : (currentTrackIndex + step + currentQueue.length) %
+          currentQueue.length;
     playTrack(currentQueue[nextIndex], currentQueue, nextIndex);
   };
 
   audioPlayer.addEventListener("loadedmetadata", () => {
-    if (!currentTrack?.audioUrl || !Number.isFinite(audioPlayer.duration)) return;
+    if (!currentTrack?.audioUrl || !Number.isFinite(audioPlayer.duration))
+      return;
     totalSeconds = audioPlayer.duration;
     if (npDuration) npDuration.textContent = formatTime(totalSeconds);
     updateProgressUI();
   });
 
   audioPlayer.addEventListener("timeupdate", () => {
-    if (!currentTrack?.audioUrl || !Number.isFinite(audioPlayer.duration)) return;
+    if (!currentTrack?.audioUrl || !Number.isFinite(audioPlayer.duration))
+      return;
     elapsedSeconds = audioPlayer.currentTime;
     totalSeconds = audioPlayer.duration;
     updateProgressUI();
@@ -2924,10 +3010,9 @@ document.addEventListener("DOMContentLoaded", () => {
         ?.setAttribute("aria-expanded", "false");
       popover.hidden = !shouldOpen;
       menu.classList.toggle("is-open", shouldOpen);
-      menu.closest(".trending-card")?.classList.toggle(
-        "is-menu-open",
-        shouldOpen,
-      );
+      menu
+        .closest(".trending-card")
+        ?.classList.toggle("is-menu-open", shouldOpen);
       menuToggle.setAttribute("aria-expanded", String(shouldOpen));
       return;
     }
@@ -2972,12 +3057,14 @@ document.addEventListener("DOMContentLoaded", () => {
         logoStatus.textContent = `Logo ${preset.label} dipilih`;
         logoStatus.classList.remove("is-error");
       }
-      document.querySelectorAll("[data-library-logo-preset]").forEach((button) => {
-        button.setAttribute(
-          "aria-pressed",
-          String(button === logoPresetButton),
-        );
-      });
+      document
+        .querySelectorAll("[data-library-logo-preset]")
+        .forEach((button) => {
+          button.setAttribute(
+            "aria-pressed",
+            String(button === logoPresetButton),
+          );
+        });
       return;
     }
 
@@ -2986,8 +3073,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (playerLibraryPicker?.hidden) {
         openPlayerLibraryPicker();
       } else if (playerLibraryPicker) {
-        playerLibraryPicker.hidden = true;
-        npAddToLibraryBtn?.setAttribute("aria-expanded", "false");
+        closePlayerLibraryPicker();
       }
       return;
     }
@@ -3004,10 +3090,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     if (e.target.closest("[data-jump-back-next]")) {
-      jumpBackPage = Math.min(
-        jumpBackPageCount - 1,
-        jumpBackPage + 1,
-      );
+      jumpBackPage = Math.min(jumpBackPageCount - 1, jumpBackPage + 1);
       renderJumpBackIn();
       return;
     }
@@ -3225,7 +3308,9 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const playLibraryTrackButton = e.target.closest("[data-play-library-track]");
+    const playLibraryTrackButton = e.target.closest(
+      "[data-play-library-track]",
+    );
     if (playLibraryTrackButton) {
       try {
         const library = readLibraries().find(
@@ -3233,17 +3318,23 @@ document.addEventListener("DOMContentLoaded", () => {
         );
         const queue = library?.tracks || [];
         const index = queue.findIndex(
-          (track) => track.id === playLibraryTrackButton.dataset.playLibraryTrack,
+          (track) =>
+            track.id === playLibraryTrackButton.dataset.playLibraryTrack,
         );
         if (index !== -1) playTrack(queue[index], queue, index);
       } catch (error) {
-        setPlayerAudioStatus(`Gagal memuat lagu dari Library: ${error.message}`, true);
+        setPlayerAudioStatus(
+          `Gagal memuat lagu dari Library: ${error.message}`,
+          true,
+        );
       }
       return;
     }
 
     if (albumCard) {
-      const album = albums.find((item) => item.id === albumCard.dataset.albumId);
+      const album = albums.find(
+        (item) => item.id === albumCard.dataset.albumId,
+      );
       if (album) {
         activeArtistId = albumCard.dataset.artistId || null;
         renderAlbumDetail(album);
@@ -3281,10 +3372,16 @@ document.addEventListener("DOMContentLoaded", () => {
           (item) => item.id === renameLibraryButton.dataset.renameLibrary,
         );
         if (!library) throw new Error("Library tidak ditemukan.");
-        const name = window.prompt("Masukkan nama Library yang baru:", library.name);
+        const name = window.prompt(
+          "Masukkan nama Library yang baru:",
+          library.name,
+        );
         if (name !== null) renameLibrary(library.id, name);
       } catch (error) {
-        renderLibraryPage(`Gagal mengganti nama Library: ${error.message}`, true);
+        renderLibraryPage(
+          `Gagal mengganti nama Library: ${error.message}`,
+          true,
+        );
       }
       return;
     }
@@ -3387,6 +3484,11 @@ document.addEventListener("DOMContentLoaded", () => {
           window.matchMedia("(max-width: 600px)").matches
         ) {
           appLayout?.classList.add("is-minimized");
+        }
+        if (link.closest(".main-nav")) {
+          document.querySelectorAll(".main-nav .nav-link").forEach((nav) => {
+            nav.classList.toggle("active", nav === link);
+          });
         }
         loadPage(targetPage);
       }
@@ -3532,8 +3634,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!targetEntry || !draggedQueueSongId) return;
 
     e.preventDefault();
-    const songId =
-      e.dataTransfer?.getData("text/plain") || draggedQueueSongId;
+    const songId = e.dataTransfer?.getData("text/plain") || draggedQueueSongId;
     try {
       moveQueueSong(songId, targetEntry.dataset.queueId);
       renderQueuePage();
@@ -3570,17 +3671,18 @@ document.addEventListener("DOMContentLoaded", () => {
       .then((artwork) => {
         const selectedPreset = document.getElementById("library-logo-preset");
         if (selectedPreset) selectedPreset.value = "";
-        document.querySelectorAll("[data-library-logo-preset]").forEach((button) => {
-          button.setAttribute("aria-pressed", "false");
-        });
+        document
+          .querySelectorAll("[data-library-logo-preset]")
+          .forEach((button) => {
+            button.setAttribute("aria-pressed", "false");
+          });
         logoPreview.src = artwork;
         logoStatus.textContent = file.name;
         logoStatus.classList.remove("is-error");
       })
       .catch((error) => {
         const selectedPreset = document.getElementById("library-logo-preset");
-        logoPreview.src =
-          selectedPreset?.value || IMAGE_PLACEHOLDERS.library;
+        logoPreview.src = selectedPreset?.value || IMAGE_PLACEHOLDERS.library;
         logoStatus.textContent = error.message;
         logoStatus.classList.add("is-error");
       });
