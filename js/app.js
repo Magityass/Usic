@@ -2230,6 +2230,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const lyricLines = lyricsContent.querySelectorAll(".lyric-line");
     lyricLines.forEach((line, index) => {
       line.classList.toggle("is-active", index === nextIndex);
+      if (index === nextIndex) {
+        line.setAttribute("aria-current", "true");
+      } else {
+        line.removeAttribute("aria-current");
+      }
     });
 
     if (nextIndex !== activeLyricIndex && nextIndex !== -1) {
@@ -2263,12 +2268,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
     if (!currentTrack) {
       trackInfo.textContent = "Pilih lagu dari Album untuk melihat liriknya.";
+      const lyricsArtwork = document.getElementById("lyrics-artwork");
+      if (lyricsArtwork) {
+        lyricsArtwork.src = "assets/images/placeholders/song.svg";
+        lyricsArtwork.alt = "";
+      }
       lyricsContent.innerHTML =
         '<p class="lyrics-message">Belum ada lagu yang diputar.</p>';
       return;
     }
 
     trackInfo.textContent = `${currentTrack.title} · ${currentTrack.artist}`;
+    const lyricsArtwork = document.getElementById("lyrics-artwork");
+    if (lyricsArtwork) {
+      const artworkUrl = getTrackArtwork(currentTrack);
+      lyricsArtwork.src = artworkUrl;
+      lyricsArtwork.alt = `Cover ${currentTrack.title}`;
+      lyricsArtwork.dataset.fallback = artworkUrl;
+    }
     if (!currentTrack.lyricsUrl) {
       lyricsContent.innerHTML =
         '<p class="lyrics-message">File lirik .lrc belum ditambahkan untuk lagu ini.</p>';
@@ -2289,10 +2306,24 @@ document.addEventListener("DOMContentLoaded", () => {
       lyricsContent.innerHTML = entries.length
         ? entries
             .map(
-              (entry) => `<p class="lyric-line">${escapeHTML(entry.text)}</p>`,
+              (entry) =>
+                `<p class="lyric-line" data-time="${entry.time}" role="button" tabindex="0">${escapeHTML(entry.text)}</p>`,
             )
             .join("")
         : '<p class="lyrics-message">File .lrc tidak berisi baris lirik bertimestamp.</p>';
+      lyricsContent.querySelectorAll(".lyric-line").forEach((line) => {
+        const seekToLine = () => {
+          elapsedSeconds = Number(line.dataset.time) || 0;
+          updateProgressUI();
+        };
+        line.addEventListener("click", seekToLine);
+        line.addEventListener("keydown", (event) => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            seekToLine();
+          }
+        });
+      });
       updateActiveLyric(elapsedSeconds);
     } catch (error) {
       if (requestId !== lyricsRequestId) return;

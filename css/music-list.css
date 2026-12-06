@@ -1166,14 +1166,76 @@
 .lyrics-content {
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    min-height: 180px;
-    max-height: min(60vh, 620px);
+    gap: 12px;
+    height: 100%;
+    min-height: 260px;
     overflow-y: auto;
-    padding: 24px;
-    background: var(--bg-card);
+    padding: 52px 34px 260px;
+    mask-image: linear-gradient(to bottom, transparent 0, black 70px, black calc(100% - 110px), transparent 100%);
+    scrollbar-width: none;
+}
+
+.lyrics-content::-webkit-scrollbar {
+    display: none;
+}
+
+.lyrics-page {
+    height: 100%;
+    min-height: 0;
+    gap: 14px;
+}
+
+.lyrics-page-header {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex: 0 0 auto;
+}
+
+.lyrics-cover-wrap {
+    width: 82px;
+    height: 82px;
+    flex: 0 0 82px;
+    padding: 5px;
     border: 1px solid var(--border-subtle);
-    border-radius: 14px;
+    border-radius: 16px;
+    background: var(--bg-card);
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.16);
+}
+
+.lyrics-cover {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 11px;
+    object-fit: cover;
+}
+
+.lyrics-heading-copy {
+    min-width: 0;
+}
+
+.lyrics-heading-copy h1 {
+    margin: 2px 0 4px;
+}
+
+.lyrics-heading-copy > p:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.lyrics-stage {
+    position: relative;
+    min-height: 0;
+    flex: 1;
+    overflow: hidden;
+    border: 1px solid var(--border-subtle);
+    border-radius: 22px;
+    background:
+        radial-gradient(circle at 20% 10%, rgba(var(--accent-teal-rgb), 0.12), transparent 32%),
+        linear-gradient(145deg, var(--bg-card), var(--bg-base));
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.025);
 }
 
 .lyrics-message {
@@ -1186,17 +1248,38 @@
 }
 
 .lyric-line {
+    width: fit-content;
+    max-width: 92%;
+    margin: 0 auto;
+    padding: 8px 18px;
+    border-radius: 12px;
     color: var(--text-muted);
-    font-size: 1.1rem;
-    line-height: 1.6;
+    font-size: clamp(1.05rem, 1.7vw, 1.38rem);
+    font-weight: 600;
+    line-height: 1.45;
     text-align: center;
-    transition: color 0.2s, transform 0.2s;
+    cursor: pointer;
+    opacity: 0.58;
+    transition:
+        color 0.24s ease,
+        opacity 0.24s ease,
+        transform 0.24s ease,
+        background 0.24s ease,
+        box-shadow 0.24s ease;
 }
 
 .lyric-line.is-active {
     color: var(--accent-green);
-    font-weight: 700;
-    transform: scale(1.03);
+    font-weight: 800;
+    opacity: 1;
+    transform: scale(1.035);
+    background: rgba(var(--accent-green-rgb), 0.08);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+.lyric-line:hover {
+    color: var(--text-main);
+    opacity: 1;
 }
 
 .saved-track-meta {
@@ -1232,6 +1315,33 @@
         gap: 12px;
     }
 
+    .lyrics-page-header {
+        gap: 12px;
+    }
+
+    .lyrics-cover-wrap {
+        width: 58px;
+        height: 58px;
+        flex-basis: 58px;
+        border-radius: 12px;
+    }
+
+    .lyrics-cover {
+        border-radius: 8px;
+    }
+
+    .lyrics-heading-copy h1 {
+        font-size: 1.28rem;
+    }
+
+    .lyrics-heading-copy .eyebrow {
+        font-size: 0.58rem;
+    }
+
+    .lyrics-stage {
+        border-radius: 16px;
+    }
+
     .lyrics-page .music-page-header h1 {
         margin: 2px 0;
         font-size: 1.45rem;
@@ -1245,17 +1355,17 @@
     }
 
     .lyrics-content {
-        height: clamp(260px, calc(100dvh - 240px), 620px);
-        min-height: 260px;
-        max-height: none;
+        height: 100%;
+        min-height: 0;
         gap: 8px;
-        padding: 18px 14px 36px;
-        border-radius: 12px;
+        padding: 36px 12px 180px;
+        border-radius: 0;
         overflow-x: hidden;
         overflow-y: auto;
         overscroll-behavior: contain;
         -webkit-overflow-scrolling: touch;
-        scrollbar-width: thin;
+        scrollbar-width: none;
+        mask-image: linear-gradient(to bottom, transparent 0, black 46px, black calc(100% - 80px), transparent 100%);
     }
 
     .lyric-line {
