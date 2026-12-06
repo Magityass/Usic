@@ -2377,7 +2377,12 @@ document.addEventListener("DOMContentLoaded", () => {
           <p class="auth-social-divider">atau coba login sosial</p>
           <div class="auth-social-buttons" aria-label="Login sosial demo">
             <button class="auth-social-button" type="button" data-demo-provider="Google">
-              <i class="fa-brands fa-google" aria-hidden="true"></i>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.15v2.84C3.96 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.1c-.22-.66-.35-1.36-.35-2.1s.13-1.44.35-2.1V7.06H2.15C1.41 8.53 1 10.2 1 12s.41 3.47 1.15 4.94l2.88-2.24.81-.6z"/>
+                <path fill="#EA4335" d="M12 5.27c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 1.8 14.97 1 12 1 7.7 1 3.96 3.47 2.15 7.06L5.84 9.9C6.71 7.3 9.14 5.27 12 5.27z"/>
+              </svg>
               <span>Google</span>
             </button>
             <button class="auth-social-button" type="button" data-demo-provider="Facebook">
@@ -2389,7 +2394,12 @@ document.addEventListener("DOMContentLoaded", () => {
               <span>Apple</span>
             </button>
             <button class="auth-social-button" type="button" data-demo-provider="Microsoft">
-              <i class="fa-brands fa-microsoft" aria-hidden="true"></i>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <path fill="#F25022" d="M1 1h10v10H1z"/>
+                <path fill="#7FBA00" d="M13 1h10v10H13z"/>
+                <path fill="#00A4EF" d="M1 13h10v10H1z"/>
+                <path fill="#FFB900" d="M13 13h10v10H13z"/>
+              </svg>
               <span>Microsoft</span>
             </button>
           </div>
@@ -3454,7 +3464,10 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     // Buka kembali player penuh saat area info mini player diklik
-    if (e.target.closest("#mini-player-expand")) {
+    if (
+      e.target.closest("#mini-player-expand") ||
+      e.target.closest("#mini-player-restore")
+    ) {
       appLayout?.classList.remove("is-minimized");
     }
   });

@@ -294,9 +294,14 @@
                 </div>
             </aside>
 
-            <!-- Mini player di HP saat panel penuh di-minimize -->
+            <!-- Mini player saat panel penuh di-minimize -->
             <div class="mini-player" id="mini-player">
-                <div class="mini-player-info" id="mini-player-expand">
+                <button
+                    class="mini-player-info"
+                    id="mini-player-expand"
+                    type="button"
+                    aria-label="Buka pemutar penuh"
+                >
                     <div class="mini-thumb">
                         <img
                             id="mini-artwork"
@@ -309,7 +314,7 @@
                         <h4 id="mini-title">Thunderclouds</h4>
                         <p id="mini-artist">LSD (Sia, Diplo, Labrinth)</p>
                     </div>
-                </div>
+                </button>
                 <div class="mini-controls">
                     <button
                         class="mini-ctrl-btn"
@@ -333,6 +338,15 @@
                         <i class="fa-solid fa-forward-step"></i>
                     </button>
                 </div>
+                <button
+                    class="mini-restore-btn"
+                    id="mini-player-restore"
+                    type="button"
+                    aria-label="Kembalikan pemutar penuh"
+                    title="Kembalikan pemutar penuh"
+                >
+                    <i class="fa-solid fa-chevron-up" aria-hidden="true"></i>
+                </button>
                 <div class="mini-progress-bg">
                     <div
                         class="mini-progress-fill"

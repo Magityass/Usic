@@ -131,8 +131,11 @@
     font-size: 1rem;
 }
 
-.auth-social-button .fa-google {
-    color: #4285f4;
+.auth-social-button svg {
+    display: block;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
 }
 
 .auth-social-button .fa-facebook-f {
@@ -141,10 +144,6 @@
 
 .auth-social-button .fa-apple {
     color: var(--text-main);
-}
-
-.auth-social-button .fa-microsoft {
-    color: #00a4ef;
 }
 
 .auth-demo-note {

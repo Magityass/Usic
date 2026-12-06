@@ -557,6 +557,7 @@ img[src*="assets/images/placeholders/"] {
 .sidebar-right {
     display: none;
     background-color: var(--bg-base);
+    border: 1px solid var(--border-subtle);
     border-radius: 16px;
     padding: 16px 18px;
     flex-direction: column;
@@ -598,13 +599,14 @@ img[src*="assets/images/placeholders/"] {
     aspect-ratio: 1 / 1;
     background: var(--vinyl-bg);
     border: 1px solid var(--border-subtle);
-    border-radius: 14px;
+    border-radius: 18px;
     position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
     overflow: hidden;
     padding: 16px;
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.18);
 }
 
 .vinyl-background-artwork {
@@ -837,26 +839,245 @@ img[src*="assets/images/placeholders/"] {
     gap: 8px;
     font-size: 0.68rem;
     color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
 }
 
 .np-bar-bg {
     flex: 1;
-    height: 5px;
+    height: 4px;
     background-color: var(--bg-elevated);
-    border-radius: 3px;
+    border-radius: 999px;
     cursor: pointer;
     overflow: hidden;
+    transition: height 0.16s ease;
+}
+
+.np-bar-bg:hover {
+    height: 6px;
 }
 
 .np-bar-fill {
     height: 100%;
     background-color: var(--accent-green);
-    border-radius: 3px;
+    border-radius: inherit;
+    transition: width 0.25s linear;
 }
 
-/* Mini player hanya tampil pada HP/tablet saat player di-minimize. */
+/* Mini player tampil saat player penuh di-minimize. */
 .mini-player {
     display: none;
+}
+
+.mini-player-info {
+    color: inherit;
+    background: transparent;
+    border: 0;
+    font: inherit;
+    text-align: left;
+}
+
+.mini-restore-btn {
+    display: flex;
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-subtle);
+    border-radius: 50%;
+    font-size: 0.75rem;
+    cursor: pointer;
+    transition:
+        color 0.18s ease,
+        background-color 0.18s ease,
+        transform 0.18s ease;
+}
+
+.mini-restore-btn:hover {
+    color: var(--text-main);
+    background: var(--bg-elevated-hover);
+    transform: translateY(-1px);
+}
+
+.mini-restore-btn:focus-visible,
+.mini-player-info:focus-visible,
+.mini-ctrl-btn:focus-visible,
+.mini-play-btn:focus-visible {
+    outline: 2px solid var(--accent-green);
+    outline-offset: 3px;
+}
+
+@media (min-width: 1151px) {
+    .app-layout.is-playing.is-minimized {
+        grid-template-columns: 238.5px minmax(0, 1fr);
+    }
+
+    .app-layout.is-playing .now-playing-panel {
+        position: relative;
+        padding-top: 46px;
+    }
+
+    .app-layout.is-playing .np-close-btn {
+        display: flex;
+        position: absolute;
+        top: 0;
+        right: 0;
+        z-index: 5;
+    }
+
+    .app-layout.is-playing.is-minimized .sidebar-right {
+        display: none;
+    }
+
+    .app-layout.is-playing.is-minimized .mini-player {
+        display: flex;
+        position: fixed;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 72px;
+        padding: 8px 18px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background-color: var(--bg-sidebar);
+        background-image: linear-gradient(
+            110deg,
+            var(--bg-card) 0%,
+            var(--bg-sidebar) 72%
+        );
+        border-top: 1px solid var(--border-subtle);
+        box-shadow: 0 -12px 32px rgba(0, 0, 0, 0.16);
+        z-index: 30;
+    }
+
+    .app-layout.is-playing.is-minimized #main-content {
+        padding-bottom: 94px;
+    }
+
+    .mini-player-info {
+        display: flex;
+        min-width: 0;
+        max-width: 30%;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+    }
+
+    .mini-thumb {
+        display: flex;
+        width: 42px;
+        height: 42px;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+        color: var(--text-muted);
+        background-color: var(--bg-elevated);
+        border-radius: 6px;
+        font-size: 0.85rem;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+    }
+
+    .mini-thumb img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: inherit;
+        border: 1px solid var(--border-subtle);
+    }
+
+    .mini-text {
+        min-width: 0;
+    }
+
+    .mini-text h4,
+    .mini-text p {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .mini-text h4 {
+        font-size: 0.84rem;
+        font-weight: 600;
+    }
+
+    .mini-text p {
+        color: var(--text-muted);
+        font-size: 0.72rem;
+    }
+
+    .mini-controls {
+        position: absolute;
+        left: 50%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        transform: translateX(-50%);
+    }
+
+    .mini-ctrl-btn {
+        display: flex;
+        width: 30px;
+        height: 30px;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        background: transparent;
+        border: 0;
+        border-radius: 50%;
+        font-size: 0.82rem;
+        cursor: pointer;
+        transition:
+            color 0.18s ease,
+            background-color 0.18s ease,
+            transform 0.18s ease;
+    }
+
+    .mini-ctrl-btn:hover {
+        color: var(--text-main);
+        background-color: var(--bg-elevated);
+    }
+
+    .mini-play-btn {
+        display: flex;
+        width: 34px;
+        height: 34px;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        color: var(--bg-base);
+        background-color: var(--accent-green);
+        border: 0;
+        border-radius: 50%;
+        font-size: 0.88rem;
+        cursor: pointer;
+        transition: transform 0.18s ease;
+    }
+
+    .mini-play-btn:hover {
+        transform: scale(1.06);
+    }
+
+    .mini-progress-bg {
+        position: absolute;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        height: 3px;
+        overflow: hidden;
+        background-color: var(--bg-elevated);
+    }
+
+    .mini-progress-fill {
+        height: 100%;
+        background-color: var(--accent-green);
+        transition: width 0.25s linear;
+    }
 }
 
 /* Responsif layout utama */
