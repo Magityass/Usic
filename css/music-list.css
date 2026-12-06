@@ -372,19 +372,19 @@
 }
 
 .search-mood-calm {
-    background: linear-gradient(135deg, #666666, #252525);
+    background: linear-gradient(135deg, #287c74, #194c6d);
 }
 
 .search-mood-upbeat {
-    background: linear-gradient(135deg, #858585, #383838);
+    background: linear-gradient(135deg, #c88517, #b44b25);
 }
 
 .search-mood-focus {
-    background: linear-gradient(135deg, #555555, #222222);
+    background: linear-gradient(135deg, #4869b8, #273a70);
 }
 
 .search-mood-energy {
-    background: linear-gradient(135deg, #777777, #303030);
+    background: linear-gradient(135deg, #c94835, #7a2445);
 }
 
 .search-mood-card > i,

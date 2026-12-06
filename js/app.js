@@ -25,6 +25,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const playerAudioStatus = document.getElementById("player-audio-status");
   const globalSearchInput = document.getElementById("global-search-input");
   const globalSearchClear = document.getElementById("global-search-clear");
+  const globalSearchDropdown = document.getElementById("global-search-dropdown");
   const audioPlayer = new Audio();
   audioPlayer.preload = "metadata";
   const syncSearchClearButton = () => {
@@ -32,13 +33,27 @@ document.addEventListener("DOMContentLoaded", () => {
       globalSearchClear.hidden = !globalSearchInput?.value;
     }
   };
-  globalSearchInput?.addEventListener("input", syncSearchClearButton);
+  globalSearchInput?.addEventListener("input", () => {
+    syncSearchClearButton();
+    renderGlobalSearchPreview();
+  });
+  globalSearchInput?.addEventListener("focus", () => renderGlobalSearchPreview());
+  globalSearchInput?.addEventListener("blur", (event) => {
+    if (!globalSearchDropdown?.contains(event.relatedTarget)) {
+      closeGlobalSearchPreview();
+    }
+  });
+  globalSearchInput?.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeGlobalSearchPreview();
+  });
   syncSearchClearButton();
 
   const THEME_KEY = "usic_theme";
   const LIBRARY_KEY = "usic_named_libraries";
   const LEGACY_LIBRARY_KEY = "usic_saved_tracks";
   const QUEUE_KEY = "usic_playback_queue";
+  const SEARCH_HISTORY_KEY = "usic_search_history";
+  const SEARCH_HISTORY_LIMIT = 8;
   const RECENT_TRACKS_KEY = "usic_recent_tracks";
   const AUTOPLAY_KEY = "usic_autoplay";
   const DEMO_AUTH_KEY = "usic_demo_user";
@@ -75,6 +90,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let activeArtistId = null;
   let activeSearchQuery = "";
   let activeSearchMood = null;
+  let searchHistoryError = "";
   let jumpBackPage = 0;
   let jumpBackPageCount = 1;
   let isAutoplayEnabled = localStorage.getItem(AUTOPLAY_KEY) !== "false";
@@ -505,6 +521,148 @@ document.addEventListener("DOMContentLoaded", () => {
   ]
     .map((trackId) => catalogTracks.find((track) => track.id === trackId))
     .filter(Boolean);
+  const readSearchHistory = () => {
+    const storedHistory = localStorage.getItem(SEARCH_HISTORY_KEY);
+    if (storedHistory === null) return [];
+
+    const history = JSON.parse(storedHistory);
+    if (
+      !Array.isArray(history) ||
+      history.some((query) => typeof query !== "string")
+    ) {
+      throw new Error("Data riwayat pencarian tidak valid.");
+    }
+    return history.map((query) => query.trim()).filter(Boolean).slice(
+      0,
+      SEARCH_HISTORY_LIMIT,
+    );
+  };
+  const saveSearchHistory = (query) => {
+    const normalizedQuery = query.trim();
+    if (!normalizedQuery) return;
+
+    try {
+      const history = readSearchHistory().filter(
+        (item) => item.toLocaleLowerCase() !== normalizedQuery.toLocaleLowerCase(),
+      );
+      localStorage.setItem(
+        SEARCH_HISTORY_KEY,
+        JSON.stringify([normalizedQuery, ...history].slice(0, SEARCH_HISTORY_LIMIT)),
+      );
+      searchHistoryError = "";
+    } catch (error) {
+      searchHistoryError = `Riwayat pencarian tidak tersimpan: ${error.message}`;
+    }
+  };
+  const closeGlobalSearchPreview = () => {
+    if (globalSearchDropdown) globalSearchDropdown.hidden = true;
+  };
+  const renderGlobalSearchPreview = () => {
+    if (!globalSearchDropdown || !globalSearchInput) return;
+
+    const query = globalSearchInput.value.trim();
+    let previewContent = "";
+    if (query) {
+      const normalizedQuery = query.toLocaleLowerCase();
+      const matchingTracks = catalogTracks
+        .filter((track) =>
+          [track.title, track.artist, track.album]
+            .join(" ")
+            .toLocaleLowerCase()
+            .includes(normalizedQuery),
+        )
+        .slice(0, 3)
+        .map((track) => ({
+          title: track.title,
+          subtitle: `${track.artist} · ${track.album}`,
+          type: "Lagu",
+          icon: "fa-music",
+          query: track.title,
+        }));
+      const matchingArtists = artists
+        .filter((artist) =>
+          [artist.name, artist.genre]
+            .join(" ")
+            .toLocaleLowerCase()
+            .includes(normalizedQuery),
+        )
+        .slice(0, 1)
+        .map((artist) => ({
+          title: artist.name,
+          subtitle: artist.genre,
+          type: "Artis",
+          icon: "fa-microphone-lines",
+          query: artist.name,
+        }));
+      const matchingAlbums = albums
+        .filter((album) =>
+          [album.title, album.artist]
+            .join(" ")
+            .toLocaleLowerCase()
+            .includes(normalizedQuery),
+        )
+        .slice(0, 1)
+        .map((album) => ({
+          title: album.title,
+          subtitle: album.artist,
+          type: "Album",
+          icon: "fa-compact-disc",
+          query: album.title,
+        }));
+      const matches = [...matchingTracks, ...matchingArtists, ...matchingAlbums];
+      previewContent = matches.length
+        ? matches
+            .map(
+              (match) => `
+                <button class="search-preview-item" type="button" role="option" data-search-preview="${escapeHTML(match.query)}">
+                  <i class="fa-solid ${match.icon}" aria-hidden="true"></i>
+                  <span class="search-preview-copy">
+                    <strong>${escapeHTML(match.title)}</strong>
+                    <small>${escapeHTML(match.subtitle)}</small>
+                  </span>
+                  <span class="search-preview-type">${match.type}</span>
+                </button>
+              `,
+            )
+            .join("")
+        : '<p class="search-dropdown-empty">Tidak ada hasil yang cocok.</p>';
+      previewContent = `<p class="search-dropdown-heading">Pratinjau hasil</p>${previewContent}`;
+    } else {
+      try {
+        const history = readSearchHistory();
+        previewContent = history.length
+          ? `
+              <div class="search-dropdown-heading">
+                <span>Riwayat pencarian</span>
+                <button class="search-dropdown-clear" type="button" data-clear-search-history>Hapus</button>
+              </div>
+              ${history
+                .map(
+                  (item) => `
+                    <button class="search-history-item" type="button" role="option" data-search-preview="${escapeHTML(item)}">
+                      <i class="fa-solid fa-clock-rotate-left" aria-hidden="true"></i>
+                      <span>${escapeHTML(item)}</span>
+                    </button>
+                  `,
+                )
+                .join("")}
+            `
+          : `
+              <p class="search-dropdown-heading">Riwayat pencarian</p>
+              <p class="search-dropdown-empty">Pencarian terbaru akan muncul di sini.</p>
+            `;
+      } catch (error) {
+        searchHistoryError = `Riwayat pencarian tidak dapat dibaca: ${error.message}`;
+        previewContent = "";
+      }
+    }
+
+    if (searchHistoryError) {
+      previewContent += `<p class="search-dropdown-error" role="status">${escapeHTML(searchHistoryError)}</p>`;
+    }
+    globalSearchDropdown.innerHTML = previewContent;
+    globalSearchDropdown.hidden = false;
+  };
   const createAlbumQueue = (album) =>
     album.tracks.map((track) => ({
       ...track,
@@ -2216,6 +2374,25 @@ document.addEventListener("DOMContentLoaded", () => {
             <input id="demo-login-password" name="password" type="password" autocomplete="current-password" placeholder="Masukkan kata sandi apa saja" required>
             <button class="auth-submit-button" type="submit">Masuk</button>
           </form>
+          <p class="auth-social-divider">atau coba login sosial</p>
+          <div class="auth-social-buttons" aria-label="Login sosial demo">
+            <button class="auth-social-button" type="button" data-demo-provider="Google">
+              <i class="fa-brands fa-google" aria-hidden="true"></i>
+              <span>Google</span>
+            </button>
+            <button class="auth-social-button" type="button" data-demo-provider="Facebook">
+              <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
+              <span>Facebook</span>
+            </button>
+            <button class="auth-social-button" type="button" data-demo-provider="Apple">
+              <i class="fa-brands fa-apple" aria-hidden="true"></i>
+              <span>Apple</span>
+            </button>
+            <button class="auth-social-button" type="button" data-demo-provider="Microsoft">
+              <i class="fa-brands fa-microsoft" aria-hidden="true"></i>
+              <span>Microsoft</span>
+            </button>
+          </div>
           <p class="auth-demo-note">Login ini hanya simulasi: nama disimpan di browser, kata sandi tidak disimpan dan tidak dikirim ke server.</p>
           <p class="auth-status" id="demo-auth-status" role="status" aria-live="polite"></p>
         </section>
@@ -2605,6 +2782,34 @@ document.addEventListener("DOMContentLoaded", () => {
   // Satu event listener untuk menangani semua aksi klik di halaman
   document.body.addEventListener("click", (e) => {
     if (!e.target.closest(".track-menu")) closeTrackMenus();
+    if (!e.target.closest("#global-search-form")) {
+      closeGlobalSearchPreview();
+    }
+
+    const searchPreviewButton = e.target.closest("[data-search-preview]");
+    if (searchPreviewButton) {
+      e.preventDefault();
+      activeSearchQuery = searchPreviewButton.dataset.searchPreview || "";
+      activeSearchMood = null;
+      if (globalSearchInput) globalSearchInput.value = activeSearchQuery;
+      syncSearchClearButton();
+      saveSearchHistory(activeSearchQuery);
+      loadPage("search");
+      if (searchHistoryError) renderGlobalSearchPreview();
+      else closeGlobalSearchPreview();
+      return;
+    }
+
+    if (e.target.closest("[data-clear-search-history]")) {
+      try {
+        localStorage.removeItem(SEARCH_HISTORY_KEY);
+        searchHistoryError = "";
+      } catch (error) {
+        searchHistoryError = `Riwayat pencarian tidak dapat dihapus: ${error.message}`;
+      }
+      renderGlobalSearchPreview();
+      return;
+    }
 
     const searchMoodButton = e.target.closest("[data-search-mood]");
     if (searchMoodButton) {
@@ -2623,6 +2828,7 @@ document.addEventListener("DOMContentLoaded", () => {
       activeSearchMood = null;
       syncSearchClearButton();
       if (currentPage === "search") renderSearchPage();
+      renderGlobalSearchPreview();
       return;
     }
 
@@ -2642,6 +2848,16 @@ document.addEventListener("DOMContentLoaded", () => {
           status.textContent = `Gagal keluar: ${error.message}`;
           status.classList.add("is-error");
         }
+      }
+      return;
+    }
+
+    const demoProviderButton = e.target.closest("[data-demo-provider]");
+    if (demoProviderButton) {
+      const status = document.getElementById("demo-auth-status");
+      if (status) {
+        status.textContent = `Login ${demoProviderButton.dataset.demoProvider} belum terhubung. Tombol ini hanya demo.`;
+        status.classList.remove("is-error");
       }
       return;
     }
@@ -3334,7 +3550,10 @@ document.addEventListener("DOMContentLoaded", () => {
       activeSearchQuery = globalSearchInput?.value.trim() || "";
       activeSearchMood = null;
       syncSearchClearButton();
+      saveSearchHistory(activeSearchQuery);
       loadPage("search");
+      if (searchHistoryError) renderGlobalSearchPreview();
+      else closeGlobalSearchPreview();
       return;
     }
 

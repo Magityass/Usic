@@ -79,6 +79,74 @@
     transform: translateY(-1px);
 }
 
+.auth-social-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 12px;
+    color: var(--text-muted);
+    font-size: 0.74rem;
+}
+
+.auth-social-divider::before,
+.auth-social-divider::after {
+    height: 1px;
+    flex: 1;
+    background: var(--border-subtle);
+    content: "";
+}
+
+.auth-social-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+}
+
+.auth-social-button {
+    display: flex;
+    min-width: 0;
+    min-height: 42px;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 8px 10px;
+    color: var(--text-main);
+    background: var(--bg-input);
+    border: 1px solid var(--border-subtle);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.auth-social-button:hover,
+.auth-social-button:focus-visible {
+    background: var(--bg-elevated);
+    border-color: var(--text-muted);
+}
+
+.auth-social-button i {
+    font-size: 1rem;
+}
+
+.auth-social-button .fa-google {
+    color: #4285f4;
+}
+
+.auth-social-button .fa-facebook-f {
+    color: #1877f2;
+}
+
+.auth-social-button .fa-apple {
+    color: var(--text-main);
+}
+
+.auth-social-button .fa-microsoft {
+    color: #00a4ef;
+}
+
 .auth-demo-note {
     margin-top: 18px;
     padding: 12px;
