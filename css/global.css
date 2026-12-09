@@ -314,6 +314,7 @@ img[src*="assets/images/placeholders/"] {
 .top-search-box {
     position: relative;
     background-color: var(--bg-input);
+    border: 1px solid var(--border-subtle);
     border-radius: 20px;
     padding: 8px 16px;
     display: flex;
@@ -323,10 +324,15 @@ img[src*="assets/images/placeholders/"] {
     min-width: 0;
     color: var(--text-muted);
     font-size: 0.85rem;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .top-search-box:focus-within {
     z-index: 30;
+    border-color: var(--accent-teal);
+    box-shadow: 0 0 0 3px rgba(var(--accent-teal-rgb), 0.14);
 }
 
 .top-search-dropdown {
